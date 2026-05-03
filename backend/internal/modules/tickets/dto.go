@@ -1,0 +1,111 @@
+package tickets
+
+import "time"
+
+type CreateTicketRequest struct {
+	ProjectID      uint    `json:"project_id" binding:"required"`
+	Title          string  `json:"title" binding:"required"`
+	Description    *string `json:"description"`
+	Type           string  `json:"type" binding:"required"`
+	Priority       string  `json:"priority"`
+	DueDate        *string `json:"due_date"`
+	EstimatedHours *float64 `json:"estimated_hours"`
+}
+
+type UpdateTicketRequest struct {
+	Title          *string  `json:"title"`
+	Description    *string  `json:"description"`
+	Type           *string  `json:"type"`
+	Priority       *string  `json:"priority"`
+	DueDate        *string  `json:"due_date"`
+	EstimatedHours *float64 `json:"estimated_hours"`
+}
+
+type AssignTicketRequest struct {
+	DeveloperIDs []uint `json:"developer_ids" binding:"required"`
+}
+
+type UpdateStatusRequest struct {
+	Status string `json:"status" binding:"required"`
+}
+
+type UpdatePriorityRequest struct {
+	Priority string `json:"priority" binding:"required"`
+}
+
+type TicketResponse struct {
+	ID                uint       `json:"id"`
+	TicketNumber      string     `json:"ticket_number"`
+	ProjectID         uint       `json:"project_id"`
+	ProjectName       string     `json:"project_name"`
+	ProjectSlug       string     `json:"project_slug"`
+	Title             string     `json:"title"`
+	Description       *string    `json:"description"`
+	Type              string     `json:"type"`
+	Status            string     `json:"status"`
+	Priority          string     `json:"priority"`
+	CreatedBy         uint       `json:"created_by"`
+	CreatorName       string     `json:"creator_name"`
+	PrimaryAssigneeID *uint      `json:"primary_assignee_id"`
+	PrimaryAssignee   *string    `json:"primary_assignee_name"`
+	DueDate           *time.Time `json:"due_date"`
+	EstimatedHours    *float64   `json:"estimated_hours"`
+	AssignedAt        *time.Time `json:"assigned_at"`
+	StartedAt         *time.Time `json:"started_at"`
+	ResolvedAt        *time.Time `json:"resolved_at"`
+	ClosedAt          *time.Time `json:"closed_at"`
+	CreatedAt         string     `json:"created_at"`
+	UpdatedAt         string     `json:"updated_at"`
+}
+
+type TicketDetailResponse struct {
+	TicketResponse
+	Assignees []AssigneeResponse `json:"assignees"`
+}
+
+type AssigneeResponse struct {
+	ID          uint    `json:"id"`
+	DeveloperID uint    `json:"developer_id"`
+	Name        string  `json:"name"`
+	Email       string  `json:"email"`
+	AvatarURL   *string `json:"avatar_url"`
+	AssignedAt  string  `json:"assigned_at"`
+}
+
+func ToTicketResponse(t *Ticket) TicketResponse {
+	resp := TicketResponse{
+		ID:                t.ID,
+		TicketNumber:      t.TicketNumber,
+		ProjectID:         t.ProjectID,
+		Title:             t.Title,
+		Description:       t.Description,
+		Type:              t.Type,
+		Status:            t.Status,
+		Priority:          t.Priority,
+		CreatedBy:         t.CreatedBy,
+		CreatorName:       t.Creator.Name,
+		PrimaryAssigneeID: t.PrimaryAssigneeID,
+		DueDate:           t.DueDate,
+		EstimatedHours:    t.EstimatedHours,
+		AssignedAt:        t.AssignedAt,
+		StartedAt:         t.StartedAt,
+		ResolvedAt:        t.ResolvedAt,
+		ClosedAt:          t.ClosedAt,
+		CreatedAt:         t.CreatedAt.Format("2006-01-02T15:04:05Z"),
+		UpdatedAt:         t.UpdatedAt.Format("2006-01-02T15:04:05Z"),
+		ProjectName:       t.Project.Name,
+		ProjectSlug:       t.Project.Slug,
+	}
+	if t.PrimaryAssignee != nil {
+		resp.PrimaryAssignee = &t.PrimaryAssignee.Name
+	}
+	return resp
+}
+
+func ToTicketResponseList(tickets []Ticket) []TicketResponse {
+	responses := make([]TicketResponse, len(tickets))
+	for i, t := range tickets {
+		responses[i] = ToTicketResponse(&t)
+	}
+	return responses
+}

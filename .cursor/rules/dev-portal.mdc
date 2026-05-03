@@ -1,0 +1,409 @@
+---
+description: Dev Portal engineering rules for Cursor
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# Dev Portal Cursor Rules
+
+You are working inside an internal Dev Portal project.
+
+This application is not only a ticketing system.
+
+The first MVP module is Project Ticketing & Maintenance.
+
+Use the name Dev Portal across the product.
+
+Do not rename the whole product to Ticketing System.
+
+---
+
+## Stack
+
+Backend:
+
+- Go
+- Gin
+- GORM
+- MySQL
+- REST API
+- GitHub OAuth
+- Discord Webhook
+
+Frontend:
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- TanStack Query
+- React Hook Form
+- Zod
+
+Deployment:
+
+- Apache
+- systemd
+- MySQL
+- No Docker
+- No Nginx
+
+---
+
+## Product Scope
+
+Fully implement MVP:
+
+- GitHub OAuth Login
+- User Approval Flow
+- RBAC
+- Projects
+- Project Developers
+- Tickets
+- Multi-Assignee Tickets
+- Ticket Comments
+- Ticket Worklogs
+- Ticket Activities
+- Discord Webhook Notifications
+- Dashboard
+- Developer Workload
+- Performance Reports
+- Settings
+
+Future modules are placeholders only:
+
+- Documentation
+- Service Catalog
+- Deployments
+- API Docs
+- Playbooks
+- Onboarding
+- Incidents
+
+Do not implement full future modules unless explicitly requested.
+
+---
+
+## Senior Engineering Rules
+
+Always follow these rules:
+
+- DRY
+- KISS
+- Clean Architecture
+- No spaghetti code
+- No over-engineering
+- Readable code over clever code
+- Small focused files
+- Small focused functions
+- Clear naming
+- Testable services
+- Centralized constants
+- Centralized enums
+- Centralized permission logic
+- Centralized validation
+- Consistent response format
+- Proper error handling
+
+Never:
+
+- Put business logic in handlers
+- Put business logic inside React JSX
+- Put database logic in services when a repository exists
+- Expose GORM models directly to frontend
+- Duplicate enum strings everywhere
+- Create giant page components
+- Create giant service files
+- Ignore errors
+- Use Docker
+- Use Nginx
+
+---
+
+## Backend Rules
+
+Backend root:
+
+backend/
+
+Required structure:
+
+backend/
+- cmd/api/main.go
+- internal/config/
+- internal/database/
+- internal/middleware/
+- internal/modules/
+- internal/pkg/
+- migrations/
+- scripts/
+- tests/
+
+Every module should follow:
+
+internal/modules/{module}/
+- model.go
+- dto.go
+- repository.go
+- service.go
+- handler.go
+- routes.go
+- service_test.go
+
+Layer rules:
+
+- handler.go: HTTP only.
+- service.go: business rules only.
+- repository.go: database access only.
+- dto.go: request and response structs.
+- model.go: GORM models.
+- routes.go: route registration.
+
+Use transactions when creating or updating multiple related records.
+
+Discord notification failure must not rollback ticket creation or ticket assignment.
+
+---
+
+## Frontend Rules
+
+Frontend root:
+
+frontend/
+
+Use feature-based structure:
+
+frontend/
+- app/
+- components/
+- features/
+- hooks/
+- lib/
+- styles/
+- types/
+- schemas/
+
+Rules:
+
+- Use Tailwind CSS.
+- Use shadcn/ui.
+- Use TanStack Query for server state.
+- Use React Hook Form + Zod for forms.
+- Keep page.tsx thin.
+- Move page sections to components.
+- Move API calls to feature services or lib/api.ts.
+- Centralize constants in lib/constants.ts.
+- Centralize permissions in lib/permissions.ts.
+- Use reusable badges, cards, forms, tables, and layouts.
+- Avoid hardcoding final visual design.
+
+---
+
+## Design Placeholder Rule
+
+The final design will come from:
+
+DESIGN.md
+
+Until then:
+
+- Build clean placeholder UI.
+- Use dark mode first.
+- Use Tailwind CSS.
+- Make layout replaceable.
+- Do not hardcode final visual design deeply.
+- Put design tokens in styles/design-tokens.css.
+- Create reusable placeholder components.
+
+Required placeholder components:
+
+- AppShell
+- Sidebar
+- Topbar
+- PageHeader
+- StatCard
+- DataTableShell
+- EmptyState
+- StatusBadge
+- PriorityBadge
+- TimelineItem
+- WorkloadCard
+- TicketCard
+- PlaceholderChart
+- ComingSoonPage
+
+Use TODO comments where design should be replaced:
+
+// TODO: Replace this placeholder style with final design from DESIGN.md.
+
+---
+
+## Roles
+
+Use these roles:
+
+- Super Admin
+- Lead Developer
+- Project Manager
+- Reporter
+- Client
+- Developer
+
+Permission rules:
+
+- Super Admin has full access.
+- Lead Developer can manage projects, tickets, approvals, workload, and reports.
+- Project Manager can triage and assign tickets.
+- Reporter can create tickets on behalf of clients.
+- Client can create and view own tickets.
+- Developer can work on assigned tickets.
+
+---
+
+## Auth Rules
+
+GitHub OAuth requires approval.
+
+First login flow:
+
+1. User logs in with GitHub.
+2. System creates user with pending_approval.
+3. User cannot access dashboard.
+4. User is redirected to /auth/waiting-approval.
+5. Super Admin or Lead Developer approves user.
+6. User becomes active.
+7. Active user can access app.
+
+Statuses:
+
+- pending_approval
+- active
+- rejected
+- suspended
+
+Only active users can access protected APIs.
+
+---
+
+## Ticket Rules
+
+Ticket statuses:
+
+- new
+- assigned
+- in_progress
+- need_review
+- need_feedback
+- resolved
+- closed
+- blocked
+- reopened
+
+Ticket priorities:
+
+- low
+- medium
+- high
+- urgent
+
+Ticket types:
+
+- bug
+- error
+- feature_request
+- maintenance
+- improvement
+- support
+- task
+- deployment
+- documentation
+
+A ticket can have:
+
+- One primary assignee
+- Multiple assigned developers
+
+Developers from outside the original project team can be assigned to maintenance tickets.
+
+---
+
+## Discord Rules
+
+Use Discord webhook only.
+
+Do not implement:
+
+- Discord Bot
+- Discord DM
+
+Events:
+
+- ticket_created
+- ticket_assigned
+
+Rules:
+
+- Support global webhook.
+- Support project-specific webhook.
+- Project webhook overrides global webhook.
+- Mention developers using <@discord_user_id>.
+- Log every notification attempt.
+- Discord failure must not break main ticket workflow.
+
+---
+
+## API Response Format
+
+Success:
+
+{
+  "success": true,
+  "message": "Success message",
+  "data": {}
+}
+
+Error:
+
+{
+  "success": false,
+  "message": "User friendly error message",
+  "errors": {}
+}
+
+---
+
+## Apache Deployment Rules
+
+Use Apache only.
+
+Do not generate Nginx config.
+
+Apache should:
+
+- Proxy / to Next.js on 127.0.0.1:3000
+- Proxy /api to Go backend on 127.0.0.1:8080
+- Support HTTPS with Certbot
+
+Required docs:
+
+- docs/deployment/backend-systemd.service
+- docs/deployment/frontend-systemd.service
+- docs/deployment/apache-vhost.conf
+
+---
+
+## Implementation Behavior
+
+Before implementing:
+
+1. Analyze requirements.
+2. Define structure.
+3. Define models.
+4. Define APIs.
+5. Define permissions.
+6. Implement module by module.
+
+Do not rush.
+
+The result must look like it was built by a senior developer who values maintainability, readability, testability, clean architecture, and long-term team growth.

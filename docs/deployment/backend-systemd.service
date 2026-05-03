@@ -1,0 +1,18 @@
+[Unit]
+Description=Dev Portal Backend API
+After=network.target mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/dev-portal/backend
+ExecStart=/opt/dev-portal/backend/dev-portal-api
+EnvironmentFile=/opt/dev-portal/backend/.env
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

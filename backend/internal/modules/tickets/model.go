@@ -1,0 +1,95 @@
+package tickets
+
+import (
+	"time"
+
+	"github.com/dev-portal/backend/internal/modules/projects"
+	"github.com/dev-portal/backend/internal/modules/users"
+)
+
+type Ticket struct {
+	ID                uint       `gorm:"primaryKey" json:"id"`
+	TicketNumber      string     `gorm:"size:20;uniqueIndex;not null" json:"ticket_number"`
+	ProjectID         uint       `gorm:"index;not null" json:"project_id"`
+	Project           projects.Project `gorm:"foreignKey:ProjectID" json:"project,omitempty"`
+	Title             string     `gorm:"size:500;not null" json:"title"`
+	Description       *string    `gorm:"type:text" json:"description"`
+	Type              string     `gorm:"size:30;not null;index" json:"type"`
+	Status            string     `gorm:"size:20;not null;default:new;index" json:"status"`
+	Priority          string     `gorm:"size:20;not null;default:medium;index" json:"priority"`
+	CreatedBy         uint       `gorm:"index;not null" json:"created_by"`
+	Creator           users.User `gorm:"foreignKey:CreatedBy" json:"creator,omitempty"`
+	ReporterID        *uint      `gorm:"index" json:"reporter_id"`
+	Reporter          *users.User `gorm:"foreignKey:ReporterID" json:"reporter,omitempty"`
+	ClientID          *uint      `gorm:"index" json:"client_id"`
+	Client            *users.User `gorm:"foreignKey:ClientID" json:"client,omitempty"`
+	PrimaryAssigneeID *uint      `gorm:"index" json:"primary_assignee_id"`
+	PrimaryAssignee   *users.User `gorm:"foreignKey:PrimaryAssigneeID" json:"primary_assignee,omitempty"`
+	DueDate           *time.Time `json:"due_date"`
+	EstimatedHours    *float64   `json:"estimated_hours"`
+	AssignedAt        *time.Time `json:"assigned_at"`
+	StartedAt         *time.Time `json:"started_at"`
+	ResolvedAt        *time.Time `json:"resolved_at"`
+	ClosedAt          *time.Time `json:"closed_at"`
+	CreatedAt         time.Time  `json:"created_at"`
+	UpdatedAt         time.Time  `json:"updated_at"`
+	Assignees         []TicketAssignee `gorm:"foreignKey:TicketID" json:"assignees,omitempty"`
+}
+
+type TicketAssignee struct {
+	ID          uint       `gorm:"primaryKey" json:"id"`
+	TicketID    uint       `gorm:"index;not null" json:"ticket_id"`
+	DeveloperID uint       `gorm:"index;not null" json:"developer_id"`
+	Developer   users.User `gorm:"foreignKey:DeveloperID" json:"developer,omitempty"`
+	AssignedBy  uint       `json:"assigned_by"`
+	AssignedAt  time.Time  `json:"assigned_at"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
+}
+
+type TicketAttachment struct {
+	ID         uint       `gorm:"primaryKey" json:"id"`
+	TicketID   uint       `gorm:"index;not null" json:"ticket_id"`
+	UploadedBy uint       `json:"uploaded_by"`
+	Uploader   users.User `gorm:"foreignKey:UploadedBy" json:"uploader,omitempty"`
+	FileName   string     `gorm:"size:255;not null" json:"file_name"`
+	FilePath   string     `gorm:"size:500;not null" json:"file_path"`
+	MimeType   string     `gorm:"size:100" json:"mime_type"`
+	FileSize   int64      `json:"file_size"`
+	CreatedAt  time.Time  `json:"created_at"`
+	UpdatedAt  time.Time  `json:"updated_at"`
+}
+
+// Ticket type constants
+const (
+	TypeBug            = "bug"
+	TypeError          = "error"
+	TypeFeatureRequest = "feature_request"
+	TypeMaintenance    = "maintenance"
+	TypeImprovement    = "improvement"
+	TypeSupport        = "support"
+	TypeTask           = "task"
+	TypeDeployment     = "deployment"
+	TypeDocumentation  = "documentation"
+)
+
+// Ticket status constants
+const (
+	StatusNew          = "new"
+	StatusAssigned     = "assigned"
+	StatusInProgress   = "in_progress"
+	StatusNeedReview   = "need_review"
+	StatusNeedFeedback = "need_feedback"
+	StatusResolved     = "resolved"
+	StatusClosed       = "closed"
+	StatusBlocked      = "blocked"
+	StatusReopened     = "reopened"
+)
+
+// Ticket priority constants
+const (
+	PriorityLow    = "low"
+	PriorityMedium = "medium"
+	PriorityHigh   = "high"
+	PriorityUrgent = "urgent"
+)
