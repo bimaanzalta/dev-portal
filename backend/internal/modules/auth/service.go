@@ -10,14 +10,30 @@ import (
 	"github.com/dev-portal/backend/internal/config"
 	"github.com/dev-portal/backend/internal/modules/users"
 	"github.com/dev-portal/backend/internal/pkg/security"
+	"golang.org/x/crypto/bcrypt"
 )
+
+// UserRepository is the minimal interface the auth service needs.
+type UserRepository interface {
+	FindByGitHubID(id int64) (*users.User, error)
+	FindByEmail(email string) (*users.User, error)
+	FindByIDWithRole(id uint) (*users.User, error)
+	FindByEmailOrUsername(identifier string) (*users.User, error)
+	Create(u *users.User) error
+	Update(u *users.User) error
+}
 
 type Service struct {
 	cfg      *config.Config
-	userRepo *users.Repository
+	userRepo UserRepository
 }
 
 func NewService(cfg *config.Config, userRepo *users.Repository) *Service {
+	return &Service{cfg: cfg, userRepo: userRepo}
+}
+
+// NewServiceWithRepo is used in tests to inject a custom UserRepository.
+func NewServiceWithRepo(cfg *config.Config, userRepo UserRepository) *Service {
 	return &Service{cfg: cfg, userRepo: userRepo}
 }
 
@@ -133,22 +149,48 @@ func (s *Service) HandleGitHubCallback(ghUser *GitHubUser) (*users.User, string,
 	// Check if user exists by GitHub ID
 	user, err := s.userRepo.FindByGitHubID(ghUser.ID)
 	if err != nil {
-		// Create new user with pending status
-		user = &users.User{
-			Name:            ghUser.Name,
-			Email:           ghUser.Email,
-			GitHubID:        &ghUser.ID,
-			GitHubUsername:  &ghUser.Login,
-			GitHubEmail:     &ghUser.Email,
-			GitHubAvatarURL: &ghUser.AvatarURL,
-			AvatarURL:       &ghUser.AvatarURL,
-			Status:          users.StatusPendingApproval,
-		}
-		if user.Name == "" {
-			user.Name = ghUser.Login
-		}
-		if err := s.userRepo.Create(user); err != nil {
-			return nil, "", fmt.Errorf("failed to create user: %w", err)
+		// Not found by GitHub ID — check if email already exists (e.g. seeded or manually created)
+		user, err = s.userRepo.FindByEmail(ghUser.Email)
+		if err != nil {
+			// Truly new user — create with pending status
+			user = &users.User{
+				Name:            ghUser.Name,
+				Email:           ghUser.Email,
+				GitHubID:        &ghUser.ID,
+				GitHubUsername:  &ghUser.Login,
+				GitHubEmail:     &ghUser.Email,
+				GitHubAvatarURL: &ghUser.AvatarURL,
+				AvatarURL:       &ghUser.AvatarURL,
+				Status:          users.StatusPendingApproval,
+			}
+			if user.Name == "" {
+				user.Name = ghUser.Login
+			}
+			if err := s.userRepo.Create(user); err != nil {
+				return nil, "", fmt.Errorf("failed to create user: %w", err)
+			}
+		} else {
+			// Existing account found by email — link GitHub identity
+			user.GitHubID = &ghUser.ID
+			user.GitHubUsername = &ghUser.Login
+			user.GitHubEmail = &ghUser.Email
+			user.GitHubAvatarURL = &ghUser.AvatarURL
+			if user.AvatarURL == nil || *user.AvatarURL == "" {
+				user.AvatarURL = &ghUser.AvatarURL
+			}
+			if user.Name == "" {
+				user.Name = ghUser.Name
+				if user.Name == "" {
+					user.Name = ghUser.Login
+				}
+			}
+			if user.Status == users.StatusActive {
+				now := time.Now()
+				user.LastLoginAt = &now
+			}
+			if err := s.userRepo.Update(user); err != nil {
+				return nil, "", fmt.Errorf("failed to link GitHub account: %w", err)
+			}
 		}
 	} else {
 		// Update GitHub info
@@ -183,6 +225,62 @@ func (s *Service) HandleGitHubCallback(ghUser *GitHubUser) (*users.User, string,
 	}
 
 	return user, token, nil
+}
+
+// Login authenticates a user by email/username and password.
+// Only active users with a password hash may log in this way.
+func (s *Service) Login(identifier, password string) (*users.User, string, error) {
+	user, err := s.userRepo.FindByEmailOrUsername(identifier)
+	if err != nil {
+		return nil, "", fmt.Errorf("invalid credentials")
+	}
+
+	if user.PasswordHash == nil || *user.PasswordHash == "" {
+		return nil, "", fmt.Errorf("password login is not enabled for this account")
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(*user.PasswordHash), []byte(password)); err != nil {
+		return nil, "", fmt.Errorf("invalid credentials")
+	}
+
+	switch user.Status {
+	case users.StatusActive:
+		// ok
+	case users.StatusPendingApproval:
+		return nil, "", fmt.Errorf("account is pending approval")
+	case users.StatusRejected:
+		return nil, "", fmt.Errorf("account has been rejected")
+	case users.StatusSuspended:
+		return nil, "", fmt.Errorf("account is suspended")
+	default:
+		return nil, "", fmt.Errorf("account is not active")
+	}
+
+	now := time.Now()
+	user.LastLoginAt = &now
+	_ = s.userRepo.Update(user)
+
+	if user.RoleID != nil {
+		user, _ = s.userRepo.FindByIDWithRole(user.ID)
+	}
+
+	var roleID uint
+	if user.RoleID != nil {
+		roleID = *user.RoleID
+	}
+
+	token, err := security.GenerateToken(s.cfg.JWT.Secret, user.ID, roleID, user.Status)
+	if err != nil {
+		return nil, "", fmt.Errorf("failed to generate token: %w", err)
+	}
+
+	return user, token, nil
+}
+
+// IssueToken generates a fresh JWT. Used by the /auth/me endpoint to transparently
+// refresh a stale token when the DB state (role, status) has changed.
+func (s *Service) IssueToken(userID uint, roleID uint, status string) (string, error) {
+	return security.GenerateToken(s.cfg.JWT.Secret, userID, roleID, status)
 }
 
 func (s *Service) GetCurrentUser(userID uint) (*MeResponse, error) {

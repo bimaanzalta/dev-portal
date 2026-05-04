@@ -10,7 +10,7 @@ import (
 
 func RegisterRoutes(r *gin.RouterGroup, handler *Handler, cfg *config.Config, db *gorm.DB) {
 	settings := r.Group("/settings/discord-webhooks")
-	settings.Use(middleware.AuthRequired(cfg), middleware.ActiveUserRequired())
+	settings.Use(middleware.AuthRequired(cfg), middleware.ActiveUserRequired(db))
 	settings.Use(middleware.RequireRoles(db, constants.RoleSuperAdmin, constants.RoleLeadDeveloper))
 	{
 		settings.GET("", handler.GetAll)

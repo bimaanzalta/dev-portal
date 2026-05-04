@@ -4,6 +4,30 @@ type ApproveRequest struct {
 	RoleID uint `json:"role_id" binding:"required"`
 }
 
+type CreateUserRequest struct {
+	Name       string `json:"name" binding:"required"`
+	Email      string `json:"email" binding:"required,email"`
+	Username   string `json:"username" binding:"required"`
+	Password   string `json:"password" binding:"required,min=8"`
+	RoleSlug   string `json:"role_slug" binding:"required"`
+	ProjectIDs []uint `json:"project_ids"`
+}
+
+type SyncProjectsRequest struct {
+	ProjectIDs []uint `json:"project_ids" binding:"required"`
+}
+
+// ProjectSummary is a lightweight project representation returned in user context.
+type ProjectSummary struct {
+	ID   uint   `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
+type SetPasswordRequest struct {
+	Password string `json:"password" binding:"required,min=8"`
+}
+
 type UpdateDiscordRequest struct {
 	DiscordUserID   *string `json:"discord_user_id"`
 	DiscordUsername *string `json:"discord_username"`

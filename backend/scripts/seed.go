@@ -18,6 +18,7 @@ import (
 	"github.com/dev-portal/backend/internal/pkg/constants"
 	"github.com/dev-portal/backend/internal/pkg/logger"
 	"github.com/joho/godotenv"
+	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
@@ -65,6 +66,15 @@ func seedRoles(db *gorm.DB) {
 	}
 }
 
+func hashPassword(password string) *string {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		log.Fatalf("Failed to hash password: %v", err)
+	}
+	s := string(hash)
+	return &s
+}
+
 func seedUsers(db *gorm.DB) {
 	var superAdminRole, leadDevRole, pmRole, reporterRole, clientRole, devRole roles.Role
 	db.Where("slug = ?", constants.RoleSuperAdmin).First(&superAdminRole)
@@ -74,13 +84,16 @@ func seedUsers(db *gorm.DB) {
 	db.Where("slug = ?", constants.RoleClient).First(&clientRole)
 	db.Where("slug = ?", constants.RoleDeveloper).First(&devRole)
 
+	clientUsername := "client"
+	reporterUsername := "reporter"
+
 	now := time.Now()
 	userData := []users.User{
 		{Name: "Admin User", Email: "admin@devportal.com", RoleID: &superAdminRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
 		{Name: "Lead Dev", Email: "lead@devportal.com", RoleID: &leadDevRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
 		{Name: "Project Manager", Email: "pm@devportal.com", RoleID: &pmRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
-		{Name: "Reporter User", Email: "reporter@devportal.com", RoleID: &reporterRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
-		{Name: "Client User", Email: "client@devportal.com", RoleID: &clientRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
+		{Name: "Reporter User", Email: "reporter@example.com", Username: &reporterUsername, PasswordHash: hashPassword("password123"), RoleID: &reporterRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
+		{Name: "Client User", Email: "client@example.com", Username: &clientUsername, PasswordHash: hashPassword("password123"), RoleID: &clientRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
 		{Name: "Developer One", Email: "dev1@devportal.com", RoleID: &devRole.ID, Status: constants.UserStatusActive, ApprovedAt: &now},
 	}
 

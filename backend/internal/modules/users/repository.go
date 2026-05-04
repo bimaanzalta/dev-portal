@@ -1,6 +1,7 @@
 package users
 
 import (
+	"github.com/dev-portal/backend/internal/modules/roles"
 	"gorm.io/gorm"
 )
 
@@ -44,6 +45,21 @@ func (r *Repository) FindByEmail(email string) (*User, error) {
 	return &user, err
 }
 
+func (r *Repository) FindByUsername(username string) (*User, error) {
+	var user User
+	err := r.db.Where("username = ?", username).First(&user).Error
+	return &user, err
+}
+
+// FindByEmailOrUsername looks up a user by email or username (for password login).
+func (r *Repository) FindByEmailOrUsername(identifier string) (*User, error) {
+	var user User
+	err := r.db.Preload("Role").
+		Where("email = ? OR username = ?", identifier, identifier).
+		First(&user).Error
+	return &user, err
+}
+
 func (r *Repository) FindAll() ([]User, error) {
 	var userList []User
 	err := r.db.Preload("Role").Order("created_at DESC").Find(&userList).Error
@@ -69,4 +85,14 @@ func (r *Repository) FindActiveUsers() ([]User, error) {
 	var userList []User
 	err := r.db.Preload("Role").Where("status = ?", StatusActive).Order("name ASC").Find(&userList).Error
 	return userList, err
+}
+
+func (r *Repository) FindRoleBySlug(slug string) (*roles.Role, error) {
+	var role roles.Role
+	err := r.db.Where("slug = ?", slug).First(&role).Error
+	return &role, err
+}
+
+func (r *Repository) Delete(userID uint) error {
+	return r.db.Delete(&User{}, userID).Error
 }

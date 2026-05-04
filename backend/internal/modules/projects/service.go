@@ -225,3 +225,56 @@ func (s *Service) GetDevelopers(projectID uint) ([]ProjectDeveloperResponse, err
 	}
 	return responses, nil
 }
+
+func (s *Service) AddClient(projectID uint, req *AddClientRequest, createdBy uint) error {
+	_, err := s.repo.FindByID(projectID)
+	if err != nil {
+		return apperrors.ErrNotFound
+	}
+
+	if s.repo.IsClientInProject(projectID, req.ClientID) {
+		return fmt.Errorf("client already has access to this project")
+	}
+
+	pc := &ProjectClient{
+		ProjectID: projectID,
+		ClientID:  req.ClientID,
+		CreatedBy: createdBy,
+	}
+	return s.repo.AddClient(pc)
+}
+
+func (s *Service) RemoveClient(projectID, clientID uint) error {
+	if !s.repo.IsClientInProject(projectID, clientID) {
+		return fmt.Errorf("client does not have access to this project")
+	}
+	return s.repo.RemoveClient(projectID, clientID)
+}
+
+func (s *Service) GetClients(projectID uint) ([]ProjectClientResponse, error) {
+	clients, err := s.repo.FindClients(projectID)
+	if err != nil {
+		return nil, err
+	}
+
+	responses := make([]ProjectClientResponse, len(clients))
+	for i, c := range clients {
+		responses[i] = ProjectClientResponse{
+			ID:        c.ID,
+			ClientID:  c.ClientID,
+			Name:      c.Client.Name,
+			Email:     c.Client.Email,
+			AvatarURL: c.Client.AvatarURL,
+			Username:  c.Client.Username,
+		}
+	}
+	return responses, nil
+}
+
+func (s *Service) GetProjectsForClient(clientID uint) ([]ProjectResponse, error) {
+	projectList, err := s.repo.FindProjectsForClient(clientID)
+	if err != nil {
+		return nil, err
+	}
+	return ToProjectResponseList(projectList), nil
+}

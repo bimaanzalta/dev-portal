@@ -78,10 +78,29 @@ const (
 	ActionDueDateChanged  = "due_date_changed"
 	ActionCommentAdded    = "comment_added"
 	ActionWorklogAdded    = "worklog_added"
-	ActionAttachmentAdded = "attachment_added"
-	ActionResolved        = "resolved"
+	ActionAttachmentAdded   = "attachment_added"
+	ActionAttachmentDeleted = "attachment_deleted"
+	ActionResolved          = "resolved"
 	ActionClosed          = "closed"
 	ActionReopened        = "reopened"
+)
+
+// Task priorities
+const (
+	TaskPriorityP0 = "p0"
+	TaskPriorityP1 = "p1"
+	TaskPriorityP2 = "p2"
+	TaskPriorityP3 = "p3"
+)
+
+// Task statuses
+const (
+	TaskStatusTodo       = "todo"
+	TaskStatusInProgress = "in_progress"
+	TaskStatusBlocked    = "blocked"
+	TaskStatusReview     = "review"
+	TaskStatusCompleted  = "completed"
+	TaskStatusCancelled  = "cancelled"
 )
 
 // Discord event types

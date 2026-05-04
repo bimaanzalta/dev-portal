@@ -8,6 +8,7 @@ import (
 	"github.com/dev-portal/backend/internal/pkg/response"
 	"github.com/dev-portal/backend/internal/pkg/security"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 func AuthRequired(cfg *config.Config) gin.HandlerFunc {
@@ -33,20 +34,44 @@ func AuthRequired(cfg *config.Config) gin.HandlerFunc {
 	}
 }
 
-func ActiveUserRequired() gin.HandlerFunc {
+// userStatusRecord is a minimal struct to read the live user status from DB.
+// ID must be present so GORM knows the primary key and generates WHERE id = ?.
+type userStatusRecord struct {
+	ID     uint   `gorm:"primaryKey"`
+	Status string
+}
+
+func (userStatusRecord) TableName() string { return "users" }
+
+// ActiveUserRequired checks the user's current status in the database.
+// Using a live DB lookup (instead of the JWT claim) ensures that approval,
+// suspension, or soft-delete changes take effect immediately without requiring
+// the user to log out and back in.
+func ActiveUserRequired(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		status, exists := c.Get("user_status")
+		userID, exists := c.Get("user_id")
 		if !exists {
 			response.Unauthorized(c, "Authentication required")
 			c.Abort()
 			return
 		}
 
-		if status.(string) != constants.UserStatusActive {
+		var rec userStatusRecord
+		if err := db.Select("status").First(&rec, userID.(uint)).Error; err != nil {
+			// User not found (soft-deleted or never existed)
+			response.Unauthorized(c, "Account not found")
+			c.Abort()
+			return
+		}
+
+		if rec.Status != constants.UserStatusActive {
 			response.Forbidden(c, "Account is not active")
 			c.Abort()
 			return
 		}
+
+		// Keep context status in sync with live value
+		c.Set("user_status", rec.Status)
 		c.Next()
 	}
 }

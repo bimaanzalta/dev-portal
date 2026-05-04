@@ -39,3 +39,42 @@ func (h *Handler) DeveloperPerformance(c *gin.Context) {
 	}
 	response.Success(c, "Developer performance retrieved", data)
 }
+
+func (h *Handler) ClientDashboard(c *gin.Context) {
+	userID, _ := c.Get("user_id")
+	data, err := h.service.GetUserDashboard(userID.(uint))
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "Dashboard data retrieved", data)
+}
+
+func (h *Handler) ReporterDashboard(c *gin.Context) {
+	userID, _ := c.Get("user_id")
+	data, err := h.service.GetUserDashboard(userID.(uint))
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "Dashboard data retrieved", data)
+}
+
+func (h *Handler) TaskSummary(c *gin.Context) {
+	data, err := h.service.GetTaskSummary()
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "Task summary retrieved", data)
+}
+
+func (h *Handler) MyTaskSummary(c *gin.Context) {
+	userID, _ := c.Get("user_id")
+	data, err := h.service.GetMyTaskSummary(userID.(uint))
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "My task summary retrieved", data)
+}

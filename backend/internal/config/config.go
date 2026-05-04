@@ -12,6 +12,7 @@ type Config struct {
 	GitHub   GitHubConfig
 	Discord  DiscordConfig
 	Frontend FrontendConfig
+	Upload   UploadConfig
 }
 
 type AppConfig struct {
@@ -47,6 +48,12 @@ type FrontendConfig struct {
 	URL string
 }
 
+type UploadConfig struct {
+	Dir            string
+	MaxSizeMB      int64
+	MaxAttachments int
+}
+
 func Load() *Config {
 	return &Config{
 		App: AppConfig{
@@ -76,6 +83,11 @@ func Load() *Config {
 		Frontend: FrontendConfig{
 			URL: getEnv("FRONTEND_URL", "http://localhost:3000"),
 		},
+		Upload: UploadConfig{
+			Dir:            getEnv("UPLOAD_DIR", "./uploads"),
+			MaxSizeMB:      getEnvInt64("UPLOAD_MAX_SIZE_MB", 10),
+			MaxAttachments: getEnvInt("MAX_TICKET_ATTACHMENTS", 5),
+		},
 	}
 }
 
@@ -89,6 +101,15 @@ func getEnv(key, fallback string) string {
 func getEnvInt(key string, fallback int) int {
 	if value, exists := os.LookupEnv(key); exists {
 		if intVal, err := strconv.Atoi(value); err == nil {
+			return intVal
+		}
+	}
+	return fallback
+}
+
+func getEnvInt64(key string, fallback int64) int64 {
+	if value, exists := os.LookupEnv(key); exists {
+		if intVal, err := strconv.ParseInt(value, 10, 64); err == nil {
 			return intVal
 		}
 	}

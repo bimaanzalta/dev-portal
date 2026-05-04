@@ -1,5 +1,10 @@
 package auth
 
+type LoginRequest struct {
+	Identifier string `json:"identifier" binding:"required"`
+	Password   string `json:"password" binding:"required"`
+}
+
 type GitHubUser struct {
 	ID        int64  `json:"id"`
 	Login     string `json:"login"`

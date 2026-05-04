@@ -25,6 +25,17 @@ func (h *Handler) GetAll(c *gin.Context) {
 	response.Success(c, "Projects retrieved", projects)
 }
 
+// GetMy returns projects the current user (client) has been granted access to.
+func (h *Handler) GetMy(c *gin.Context) {
+	userID, _ := c.Get("user_id")
+	projectList, err := h.service.GetProjectsForClient(userID.(uint))
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "Projects retrieved", projectList)
+}
+
 func (h *Handler) Create(c *gin.Context) {
 	var req CreateProjectRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -154,4 +165,62 @@ func (h *Handler) RemoveDeveloper(c *gin.Context) {
 	}
 
 	response.Success(c, "Developer removed from project", nil)
+}
+
+func (h *Handler) GetClients(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid project ID", nil)
+		return
+	}
+
+	clients, err := h.service.GetClients(uint(id))
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "Project clients retrieved", clients)
+}
+
+func (h *Handler) AddClient(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid project ID", nil)
+		return
+	}
+
+	var req AddClientRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Client ID is required", nil)
+		return
+	}
+
+	creatorID, _ := c.Get("user_id")
+	if err := h.service.AddClient(uint(id), &req, creatorID.(uint)); err != nil {
+		response.BadRequest(c, err.Error(), nil)
+		return
+	}
+
+	response.Created(c, "Client added to project", nil)
+}
+
+func (h *Handler) RemoveClient(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid project ID", nil)
+		return
+	}
+
+	clientID, err := strconv.ParseUint(c.Param("clientId"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid client ID", nil)
+		return
+	}
+
+	if err := h.service.RemoveClient(uint(id), uint(clientID)); err != nil {
+		response.BadRequest(c, err.Error(), nil)
+		return
+	}
+
+	response.Success(c, "Client removed from project", nil)
 }

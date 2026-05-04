@@ -121,3 +121,107 @@ func (h *Handler) UpdateDiscord(c *gin.Context) {
 
 	response.Success(c, "Discord info updated", nil)
 }
+
+func (h *Handler) GetByID(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid user ID", nil)
+		return
+	}
+
+	user, err := h.service.GetUserByID(uint(id))
+	if err != nil {
+		response.NotFound(c, "User not found")
+		return
+	}
+
+	response.Success(c, "User retrieved", user)
+}
+
+func (h *Handler) Create(c *gin.Context) {
+	var req CreateUserRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Invalid request: "+err.Error(), nil)
+		return
+	}
+
+	createdBy, _ := c.Get("user_id")
+	user, err := h.service.CreateUser(&req, createdBy.(uint))
+	if err != nil {
+		response.BadRequest(c, err.Error(), nil)
+		return
+	}
+
+	response.Created(c, "User created successfully", user)
+}
+
+// GetProjects returns the projects assigned to a client user.
+func (h *Handler) GetProjects(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid user ID", nil)
+		return
+	}
+
+	projects, err := h.service.GetUserProjects(uint(id))
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+
+	response.Success(c, "Projects retrieved", projects)
+}
+
+// SyncProjects replaces the project access list for a client user.
+func (h *Handler) SyncProjects(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid user ID", nil)
+		return
+	}
+
+	var req SyncProjectsRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "project_ids is required", nil)
+		return
+	}
+
+	updatedBy, _ := c.Get("user_id")
+	if err := h.service.SyncUserProjects(uint(id), req.ProjectIDs, updatedBy.(uint)); err != nil {
+		response.BadRequest(c, err.Error(), nil)
+		return
+	}
+
+	response.Success(c, "Project access updated", nil)
+}
+
+// GetDevelopers returns all active users with the Developer role.
+func (h *Handler) GetDevelopers(c *gin.Context) {
+	devs, err := h.service.GetDevelopers()
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "Developers retrieved", devs)
+}
+
+func (h *Handler) SetPassword(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid user ID", nil)
+		return
+	}
+
+	var req SetPasswordRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.BadRequest(c, "Password is required (min 8 chars)", nil)
+		return
+	}
+
+	if err := h.service.SetPassword(uint(id), &req); err != nil {
+		response.BadRequest(c, err.Error(), nil)
+		return
+	}
+
+	response.Success(c, "Password updated successfully", nil)
+}

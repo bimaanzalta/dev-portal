@@ -6,6 +6,7 @@ import (
 	"github.com/dev-portal/backend/internal/modules/discord"
 	"github.com/dev-portal/backend/internal/modules/projects"
 	"github.com/dev-portal/backend/internal/modules/roles"
+	"github.com/dev-portal/backend/internal/modules/tasks"
 	"github.com/dev-portal/backend/internal/modules/tickets"
 	"github.com/dev-portal/backend/internal/modules/users"
 	"github.com/dev-portal/backend/internal/modules/worklogs"
@@ -21,6 +22,7 @@ func Migrate(db *gorm.DB) error {
 		&users.User{},
 		&projects.Project{},
 		&projects.ProjectDeveloper{},
+		&projects.ProjectClient{},
 		&tickets.Ticket{},
 		&tickets.TicketAssignee{},
 		&comments.TicketComment{},
@@ -29,5 +31,6 @@ func Migrate(db *gorm.DB) error {
 		&activity.TicketActivity{},
 		&discord.DiscordWebhook{},
 		&discord.DiscordNotification{},
+		&tasks.DeveloperTask{},
 	)
 }

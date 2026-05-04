@@ -22,7 +22,14 @@ type UpdateTicketRequest struct {
 }
 
 type AssignTicketRequest struct {
-	DeveloperIDs []uint `json:"developer_ids" binding:"required"`
+	DeveloperIDs      []uint `json:"developer_ids" binding:"required"`
+	PrimaryAssigneeID *uint  `json:"primary_assignee_id"`
+}
+
+// NotifyAssignee carries the minimal developer info needed for Discord notifications.
+type NotifyAssignee struct {
+	Name          string
+	DiscordUserID string
 }
 
 type UpdateStatusRequest struct {
@@ -108,4 +115,38 @@ func ToTicketResponseList(tickets []Ticket) []TicketResponse {
 		responses[i] = ToTicketResponse(&t)
 	}
 	return responses
+}
+
+type AttachmentResponse struct {
+	ID           uint   `json:"id"`
+	TicketID     uint   `json:"ticket_id"`
+	OriginalName string `json:"original_name"`
+	FileExt      string `json:"file_ext"`
+	MimeType     string `json:"mime_type"`
+	FileSize     int64  `json:"file_size"`
+	UploaderID   uint   `json:"uploader_id"`
+	UploaderName string `json:"uploader_name"`
+	CreatedAt    string `json:"created_at"`
+}
+
+func ToAttachmentResponse(a *TicketAttachment) AttachmentResponse {
+	return AttachmentResponse{
+		ID:           a.ID,
+		TicketID:     a.TicketID,
+		OriginalName: a.OriginalName,
+		FileExt:      a.FileExt,
+		MimeType:     a.MimeType,
+		FileSize:     a.FileSize,
+		UploaderID:   a.UploadedBy,
+		UploaderName: a.Uploader.Name,
+		CreatedAt:    a.CreatedAt.Format("2006-01-02T15:04:05Z"),
+	}
+}
+
+func ToAttachmentResponseList(attachments []TicketAttachment) []AttachmentResponse {
+	out := make([]AttachmentResponse, len(attachments))
+	for i, a := range attachments {
+		out[i] = ToAttachmentResponse(&a)
+	}
+	return out
 }

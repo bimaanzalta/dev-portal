@@ -6,7 +6,7 @@ Internal development portal for project ticketing and maintenance.
 
 - **Backend:** Go, Gin, GORM, MySQL
 - **Frontend:** Next.js 16, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query
-- **Auth:** GitHub OAuth
+- **Auth:** GitHub OAuth (internal users) + username/password (Client/Reporter)
 - **Notifications:** Discord Webhooks
 - **Deployment:** Apache reverse proxy, systemd
 
@@ -61,7 +61,9 @@ npm run dev
 
 Frontend runs on http://localhost:3000
 
-### GitHub OAuth Setup
+### GitHub OAuth Setup (Internal Users)
+
+Internal users (Super Admin, Lead Developer, Project Manager, Developer) sign in via GitHub OAuth.
 
 1. Go to GitHub > Settings > Developer settings > OAuth Apps
 2. Create a new OAuth App:
@@ -69,6 +71,36 @@ Frontend runs on http://localhost:3000
    - Homepage URL: http://localhost:3000
    - Authorization callback URL: http://localhost:8080/api/auth/github/callback
 3. Copy Client ID and Client Secret to `backend/.env`
+
+New GitHub users are created with `pending_approval` status. A Super Admin or Lead Developer must approve them and assign a role before they can access the portal.
+
+### Username/Password Login (Client & Reporter)
+
+Client and Reporter accounts use email/username + password login at the `/login` page.
+
+To create these accounts, a Super Admin/Lead Developer/Project Manager uses the **Settings > Users > New User** page, or the API:
+
+```bash
+POST /api/users
+{
+  "name": "Jane Client",
+  "email": "jane@example.com",
+  "username": "janeclient",
+  "password": "password123",
+  "role_slug": "client"
+}
+```
+
+**Seed credentials (development only):**
+- Client: `client` / `password123`  (email: `client@example.com`)
+- Reporter: `reporter` / `password123` (email: `reporter@example.com`)
+
+To reset a user's password:
+
+```bash
+PUT /api/users/:id/password
+{ "password": "newpassword" }
+```
 
 ### Discord Webhook Setup
 
@@ -173,13 +205,22 @@ dev-portal/
 └── docs/             # Deployment docs
 ```
 
-## Roles
+## Roles & Portals
 
-| Role | Permissions |
-|------|-------------|
-| Super Admin | Full access |
-| Lead Developer | Manage projects, triage/assign tickets, approve users, view reports |
-| Project Manager | Triage/assign tickets, set priority/due dates, monitor progress |
-| Reporter | Create tickets, view own tickets, comment |
-| Client | Create tickets, view own tickets, comment |
-| Developer | View assigned tickets, update status, add worklogs/comments |
+| Role | Login Method | Portal | Permissions |
+|------|-------------|--------|-------------|
+| Super Admin | GitHub OAuth | `/dashboard` | Full access |
+| Lead Developer | GitHub OAuth | `/dashboard` | Manage projects, triage/assign tickets, approve users, view reports |
+| Project Manager | GitHub OAuth | `/dashboard` | Triage/assign tickets, set priority/due dates, monitor progress |
+| Developer | GitHub OAuth | `/dashboard` | View assigned tickets, update status, add worklogs/comments |
+| Reporter | Username/Password | `/reporter/dashboard` | Create tickets on behalf of clients, view created/handled tickets, add public comments |
+| Client | Username/Password | `/client/dashboard` | Create tickets for allowed projects, view own tickets, add public comments |
+
+### Client Project Access
+
+Clients can only create tickets for projects they are explicitly granted access to. An admin assigns client-project access via:
+
+```bash
+POST /api/projects/:id/clients
+{ "client_id": 42 }
+```

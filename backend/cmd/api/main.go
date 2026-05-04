@@ -14,10 +14,12 @@ import (
 	"github.com/dev-portal/backend/internal/modules/discord"
 	"github.com/dev-portal/backend/internal/modules/projects"
 	"github.com/dev-portal/backend/internal/modules/reports"
+	"github.com/dev-portal/backend/internal/modules/tasks"
 	"github.com/dev-portal/backend/internal/modules/tickets"
 	"github.com/dev-portal/backend/internal/modules/users"
 	"github.com/dev-portal/backend/internal/modules/worklogs"
 	"github.com/dev-portal/backend/internal/pkg/logger"
+	"github.com/dev-portal/backend/internal/pkg/storage"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 )
@@ -46,6 +48,7 @@ func main() {
 	}
 
 	// Initialize repositories
+	taskRepo := tasks.NewRepository(db)
 	userRepo := users.NewRepository(db)
 	projectRepo := projects.NewRepository(db)
 	ticketRepo := tickets.NewRepository(db)
@@ -56,13 +59,25 @@ func main() {
 
 	// Initialize services
 	authService := auth.NewService(cfg, userRepo)
-	userService := users.NewService(userRepo)
+	userService := users.NewService(userRepo, db)
 	projectService := projects.NewService(projectRepo)
-	ticketService := tickets.NewService(ticketRepo, activityRepo)
+
+	// Wire Discord notification into the ticket assignment flow.
+	// The function is called after assignment succeeds; Discord failure never rolls back.
+	discordService := discord.NewService(discordRepo, cfg.Discord.GlobalWebhookURL)
+	ticketNotifyFn := func(projectID uint, ticketNumber, title string, assignees []tickets.NotifyAssignee) {
+		discordAssignees := make([]discord.AssigneeInfo, len(assignees))
+		for i, a := range assignees {
+			discordAssignees[i] = discord.AssigneeInfo{Name: a.Name, DiscordUserID: a.DiscordUserID}
+		}
+		discordService.SendTicketAssignedNotification(projectID, ticketNumber, title, discordAssignees)
+	}
+	storageSvc := storage.NewService(cfg.Upload.Dir, cfg.Upload.MaxSizeMB)
+	ticketService := tickets.NewService(ticketRepo, activityRepo, storageSvc, cfg.Upload.MaxAttachments, ticketNotifyFn)
 	commentService := comments.NewService(commentRepo, activityRepo)
 	worklogService := worklogs.NewService(worklogRepo, activityRepo)
-	discordService := discord.NewService(discordRepo, cfg.Discord.GlobalWebhookURL)
 	reportService := reports.NewService(db, projectRepo, ticketRepo, userRepo, worklogRepo)
+	taskService := tasks.NewService(taskRepo)
 
 	// Initialize handlers
 	authHandler := auth.NewHandler(authService, cfg)
@@ -73,6 +88,7 @@ func main() {
 	worklogHandler := worklogs.NewHandler(worklogService)
 	discordHandler := discord.NewHandler(discordService)
 	reportHandler := reports.NewHandler(reportService)
+	taskHandler := tasks.NewHandler(taskService)
 
 	// Setup Gin
 	if cfg.App.Env == "production" {
@@ -91,13 +107,13 @@ func main() {
 	users.RegisterRoutes(api, userHandler, cfg, db)
 	projects.RegisterRoutes(api, projectHandler, cfg, db)
 	tickets.RegisterRoutes(api, ticketHandler, cfg, db)
-	comments.RegisterRoutes(api, commentHandler, cfg)
-	worklogs.RegisterRoutes(api, worklogHandler, cfg)
+	comments.RegisterRoutes(api, commentHandler, cfg, db)
+	worklogs.RegisterRoutes(api, worklogHandler, cfg, db)
 	discord.RegisterRoutes(api, discordHandler, cfg, db)
 	reports.RegisterRoutes(api, reportHandler, cfg, db)
+	tasks.RegisterRoutes(api, taskHandler, cfg, db)
 
-	// Keep discord service reference accessible for ticket hooks
-	_ = discordService
+	_ = discordService // referenced via ticketNotifyFn closure above
 
 	// Health check
 	api.GET("/health", func(c *gin.Context) {

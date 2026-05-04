@@ -77,3 +77,34 @@ func (r *Repository) CountByStatus(status string) (int64, error) {
 	err := r.db.Model(&Project{}).Where("status = ?", status).Count(&count).Error
 	return count, err
 }
+
+// ProjectClient repository methods
+
+func (r *Repository) AddClient(pc *ProjectClient) error {
+	return r.db.Create(pc).Error
+}
+
+func (r *Repository) RemoveClient(projectID, clientID uint) error {
+	return r.db.Where("project_id = ? AND client_id = ?", projectID, clientID).Delete(&ProjectClient{}).Error
+}
+
+func (r *Repository) FindClients(projectID uint) ([]ProjectClient, error) {
+	var clients []ProjectClient
+	err := r.db.Preload("Client").Preload("Client.Role").Where("project_id = ?", projectID).Find(&clients).Error
+	return clients, err
+}
+
+func (r *Repository) IsClientInProject(projectID, clientID uint) bool {
+	var count int64
+	r.db.Model(&ProjectClient{}).Where("project_id = ? AND client_id = ?", projectID, clientID).Count(&count)
+	return count > 0
+}
+
+func (r *Repository) FindProjectsForClient(clientID uint) ([]Project, error) {
+	var projectList []Project
+	err := r.db.Preload("Creator").
+		Joins("JOIN project_clients ON project_clients.project_id = projects.id AND project_clients.deleted_at IS NULL").
+		Where("project_clients.client_id = ?", clientID).
+		Find(&projectList).Error
+	return projectList, err
+}

@@ -1,16 +1,21 @@
 package discord
 
-import "time"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 type DiscordWebhook struct {
-	ID          uint       `gorm:"primaryKey" json:"id"`
-	ProjectID   *uint      `gorm:"index" json:"project_id"`
-	Name        string     `gorm:"size:255;not null" json:"name"`
-	WebhookURL  string     `gorm:"size:500;not null" json:"webhook_url"`
-	ChannelName *string    `gorm:"size:255" json:"channel_name"`
-	IsActive    bool       `gorm:"default:true" json:"is_active"`
-	CreatedAt   time.Time  `json:"created_at"`
-	UpdatedAt   time.Time  `json:"updated_at"`
+	ID          uint           `gorm:"primaryKey" json:"id"`
+	ProjectID   *uint          `gorm:"index" json:"project_id"`
+	Name        string         `gorm:"size:255;not null" json:"name"`
+	WebhookURL  string         `gorm:"size:500;not null" json:"webhook_url"`
+	ChannelName *string        `gorm:"size:255" json:"channel_name"`
+	IsActive    bool           `gorm:"default:true" json:"is_active"`
+	CreatedAt   time.Time      `json:"created_at"`
+	UpdatedAt   time.Time      `json:"updated_at"`
+	DeletedAt   gorm.DeletedAt `gorm:"index" json:"-"`
 }
 
 type DiscordNotification struct {

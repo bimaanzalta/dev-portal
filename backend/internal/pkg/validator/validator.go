@@ -53,6 +53,18 @@ func IsValidRoleSlug(slug string) bool {
 	return slices.Contains(RoleSlugs, slug)
 }
 
+// Task priorities and statuses
+var TaskPriorities = []string{"p0", "p1", "p2", "p3"}
+var TaskStatuses = []string{"todo", "in_progress", "blocked", "review", "completed", "cancelled"}
+
+func IsValidTaskPriority(priority string) bool {
+	return slices.Contains(TaskPriorities, priority)
+}
+
+func IsValidTaskStatus(status string) bool {
+	return slices.Contains(TaskStatuses, status)
+}
+
 // Valid ticket status transitions
 var ValidTransitions = map[string][]string{
 	"new":           {"assigned", "closed"},

@@ -89,6 +89,22 @@ func (r *Repository) IsAssignee(ticketID, developerID uint) bool {
 	return count > 0
 }
 
+// FindSoftDeletedAssignee finds a soft-deleted assignee record so it can be restored.
+func (r *Repository) FindSoftDeletedAssignee(ticketID, developerID uint) (*TicketAssignee, error) {
+	var assignee TicketAssignee
+	err := r.db.Unscoped().
+		Where("ticket_id = ? AND developer_id = ? AND deleted_at IS NOT NULL", ticketID, developerID).
+		First(&assignee).Error
+	return &assignee, err
+}
+
+// RestoreAssignee clears the deleted_at on an assignee record to un-soft-delete it.
+func (r *Repository) RestoreAssignee(id uint) error {
+	return r.db.Unscoped().Model(&TicketAssignee{}).
+		Where("id = ?", id).
+		Update("deleted_at", nil).Error
+}
+
 func (r *Repository) CountByStatus(status string) (int64, error) {
 	var count int64
 	err := r.db.Model(&Ticket{}).Where("status = ?", status).Count(&count).Error
@@ -128,4 +144,32 @@ func (r *Repository) FindByDeveloper(developerID uint) ([]Ticket, error) {
 		Where("id IN (SELECT ticket_id FROM ticket_assignees WHERE developer_id = ?)", developerID).
 		Order("created_at DESC").Find(&tickets).Error
 	return tickets, err
+}
+
+// --- Attachment methods ---
+
+func (r *Repository) CreateAttachment(a *TicketAttachment) error {
+	return r.db.Create(a).Error
+}
+
+func (r *Repository) FindAttachmentsByTicketID(ticketID uint) ([]TicketAttachment, error) {
+	var attachments []TicketAttachment
+	err := r.db.Preload("Uploader").Where("ticket_id = ?", ticketID).Order("created_at ASC").Find(&attachments).Error
+	return attachments, err
+}
+
+func (r *Repository) FindAttachmentByID(id uint) (*TicketAttachment, error) {
+	var a TicketAttachment
+	err := r.db.Preload("Uploader").First(&a, id).Error
+	return &a, err
+}
+
+func (r *Repository) SoftDeleteAttachment(id uint) error {
+	return r.db.Delete(&TicketAttachment{}, id).Error
+}
+
+func (r *Repository) CountAttachmentsByTicketID(ticketID uint) (int64, error) {
+	var count int64
+	err := r.db.Model(&TicketAttachment{}).Where("ticket_id = ?", ticketID).Count(&count).Error
+	return count, err
 }

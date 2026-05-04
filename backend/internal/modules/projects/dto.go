@@ -27,6 +27,19 @@ type AddDeveloperRequest struct {
 	RoleInProject string `json:"role_in_project"`
 }
 
+type AddClientRequest struct {
+	ClientID uint `json:"client_id" binding:"required"`
+}
+
+type ProjectClientResponse struct {
+	ID        uint    `json:"id"`
+	ClientID  uint    `json:"client_id"`
+	Name      string  `json:"name"`
+	Email     string  `json:"email"`
+	AvatarURL *string `json:"avatar_url"`
+	Username  *string `json:"username"`
+}
+
 type ProjectResponse struct {
 	ID          uint       `json:"id"`
 	Name        string     `json:"name"`
