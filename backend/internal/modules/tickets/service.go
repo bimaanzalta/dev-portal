@@ -548,5 +548,13 @@ func (s *Service) toDetailResponse(ticket *Ticket) *TicketDetailResponse {
 	}
 	resp.Assignees = assignees
 
+	if ticket.Source == "public" && (ticket.GuestName != nil || ticket.GuestEmail != nil || ticket.GuestPhone != nil) {
+		resp.GuestReporter = &GuestReporterInfo{
+			Name:  ticket.GuestName,
+			Email: ticket.GuestEmail,
+			Phone: ticket.GuestPhone,
+		}
+	}
+
 	return resp
 }

@@ -51,6 +51,7 @@ type TicketResponse struct {
 	Type              string     `json:"type"`
 	Status            string     `json:"status"`
 	Priority          string     `json:"priority"`
+	Source            string     `json:"source"`
 	CreatedBy         uint       `json:"created_by"`
 	CreatorName       string     `json:"creator_name"`
 	PrimaryAssigneeID *uint      `json:"primary_assignee_id"`
@@ -65,9 +66,17 @@ type TicketResponse struct {
 	UpdatedAt         string     `json:"updated_at"`
 }
 
+// GuestReporterInfo is included in TicketDetailResponse for internal roles when source=public.
+type GuestReporterInfo struct {
+	Name  *string `json:"name"`
+	Email *string `json:"email"`
+	Phone *string `json:"phone"`
+}
+
 type TicketDetailResponse struct {
 	TicketResponse
-	Assignees []AssigneeResponse `json:"assignees"`
+	Assignees     []AssigneeResponse `json:"assignees"`
+	GuestReporter *GuestReporterInfo  `json:"guest_reporter,omitempty"`
 }
 
 type AssigneeResponse struct {
@@ -80,6 +89,10 @@ type AssigneeResponse struct {
 }
 
 func ToTicketResponse(t *Ticket) TicketResponse {
+	creatorName := t.Creator.Name
+	if t.CreatedBy == 0 || creatorName == "" {
+		creatorName = "Public Submission"
+	}
 	resp := TicketResponse{
 		ID:                t.ID,
 		TicketNumber:      t.TicketNumber,
@@ -89,8 +102,9 @@ func ToTicketResponse(t *Ticket) TicketResponse {
 		Type:              t.Type,
 		Status:            t.Status,
 		Priority:          t.Priority,
+		Source:            t.Source,
 		CreatedBy:         t.CreatedBy,
-		CreatorName:       t.Creator.Name,
+		CreatorName:       creatorName,
 		PrimaryAssigneeID: t.PrimaryAssigneeID,
 		DueDate:           t.DueDate,
 		EstimatedHours:    t.EstimatedHours,

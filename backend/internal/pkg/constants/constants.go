@@ -103,10 +103,17 @@ const (
 	TaskStatusCancelled  = "cancelled"
 )
 
+// Ticket sources
+const (
+	TicketSourceInternal = "internal"
+	TicketSourcePublic   = "public"
+)
+
 // Discord event types
 const (
-	DiscordEventTicketCreated  = "ticket_created"
-	DiscordEventTicketAssigned = "ticket_assigned"
+	DiscordEventTicketCreated       = "ticket_created"
+	DiscordEventTicketAssigned      = "ticket_assigned"
+	DiscordEventPublicTicketCreated = "public_ticket_created"
 )
 
 // Discord notification statuses

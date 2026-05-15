@@ -1,6 +1,8 @@
 package projects
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"strings"
 	"time"
@@ -108,12 +110,40 @@ func (s *Service) Update(id uint, req *UpdateProjectRequest) (*ProjectResponse, 
 		}
 	}
 
+	if req.PublicTicketEnabled != nil {
+		if *req.PublicTicketEnabled && !project.PublicTicketEnabled {
+			// Generate token on first enable
+			token, err := generateToken()
+			if err == nil && project.PublicTicketToken == nil {
+				project.PublicTicketToken = &token
+			}
+		}
+		project.PublicTicketEnabled = *req.PublicTicketEnabled
+	}
+	if req.PublicTicketTitle != nil {
+		project.PublicTicketTitle = req.PublicTicketTitle
+	}
+	if req.PublicTicketDescription != nil {
+		project.PublicTicketDescription = req.PublicTicketDescription
+	}
+	if req.PublicTicketSuccessMessage != nil {
+		project.PublicTicketSuccessMessage = req.PublicTicketSuccessMessage
+	}
+
 	if err := s.repo.Update(project); err != nil {
 		return nil, err
 	}
 
 	resp := ToProjectResponse(project)
 	return &resp, nil
+}
+
+func generateToken() (string, error) {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(b), nil
 }
 
 func (s *Service) Delete(id uint) error {

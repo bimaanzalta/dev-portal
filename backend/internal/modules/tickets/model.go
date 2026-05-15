@@ -18,7 +18,8 @@ type Ticket struct {
 	Type              string           `gorm:"size:30;not null;index" json:"type"`
 	Status            string           `gorm:"size:20;not null;default:new;index" json:"status"`
 	Priority          string           `gorm:"size:20;not null;default:medium;index" json:"priority"`
-	CreatedBy         uint             `gorm:"index;not null" json:"created_by"`
+	Source            string           `gorm:"size:20;not null;default:internal;index" json:"source"`
+	CreatedBy         uint             `gorm:"index" json:"created_by"`
 	Creator           users.User       `gorm:"foreignKey:CreatedBy" json:"creator,omitempty"`
 	ReporterID        *uint            `gorm:"index" json:"reporter_id"`
 	Reporter          *users.User      `gorm:"foreignKey:ReporterID" json:"reporter,omitempty"`
@@ -36,6 +37,13 @@ type Ticket struct {
 	UpdatedAt         time.Time        `json:"updated_at"`
 	DeletedAt         gorm.DeletedAt   `gorm:"index" json:"-"`
 	Assignees         []TicketAssignee `gorm:"foreignKey:TicketID" json:"assignees,omitempty"`
+
+	// Public submission guest info — only set when source=public
+	GuestName                *string `gorm:"size:255" json:"-"`
+	GuestEmail               *string `gorm:"size:255" json:"-"`
+	GuestPhone               *string `gorm:"size:50" json:"-"`
+	PublicSubmissionIP       *string `gorm:"size:45" json:"-"`
+	PublicSubmissionUserAgent *string `gorm:"size:500" json:"-"`
 }
 
 type TicketAssignee struct {

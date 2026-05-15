@@ -20,6 +20,12 @@ type UpdateProjectRequest struct {
 	Priority    *string `json:"priority"`
 	StartDate   *string `json:"start_date"`
 	Deadline    *string `json:"deadline"`
+
+	// Public ticket submission settings
+	PublicTicketEnabled        *bool   `json:"public_ticket_enabled"`
+	PublicTicketTitle          *string `json:"public_ticket_title"`
+	PublicTicketDescription    *string `json:"public_ticket_description"`
+	PublicTicketSuccessMessage *string `json:"public_ticket_success_message"`
 }
 
 type AddDeveloperRequest struct {
@@ -54,6 +60,12 @@ type ProjectResponse struct {
 	CreatorName string     `json:"creator_name"`
 	CreatedAt   string     `json:"created_at"`
 	UpdatedAt   string     `json:"updated_at"`
+
+	// Public ticket submission
+	PublicTicketEnabled        bool    `json:"public_ticket_enabled"`
+	PublicTicketTitle          *string `json:"public_ticket_title"`
+	PublicTicketDescription    *string `json:"public_ticket_description"`
+	PublicTicketSuccessMessage *string `json:"public_ticket_success_message"`
 }
 
 type ProjectDetailResponse struct {
@@ -73,19 +85,23 @@ type ProjectDeveloperResponse struct {
 
 func ToProjectResponse(p *Project) ProjectResponse {
 	return ProjectResponse{
-		ID:          p.ID,
-		Name:        p.Name,
-		Slug:        p.Slug,
-		Description: p.Description,
-		ClientName:  p.ClientName,
-		Status:      p.Status,
-		Priority:    p.Priority,
-		StartDate:   p.StartDate,
-		Deadline:    p.Deadline,
-		CreatedBy:   p.CreatedBy,
-		CreatorName: p.Creator.Name,
-		CreatedAt:   p.CreatedAt.Format("2006-01-02T15:04:05Z"),
-		UpdatedAt:   p.UpdatedAt.Format("2006-01-02T15:04:05Z"),
+		ID:                         p.ID,
+		Name:                       p.Name,
+		Slug:                       p.Slug,
+		Description:                p.Description,
+		ClientName:                 p.ClientName,
+		Status:                     p.Status,
+		Priority:                   p.Priority,
+		StartDate:                  p.StartDate,
+		Deadline:                   p.Deadline,
+		CreatedBy:                  p.CreatedBy,
+		CreatorName:                p.Creator.Name,
+		CreatedAt:                  p.CreatedAt.Format("2006-01-02T15:04:05Z"),
+		UpdatedAt:                  p.UpdatedAt.Format("2006-01-02T15:04:05Z"),
+		PublicTicketEnabled:        p.PublicTicketEnabled,
+		PublicTicketTitle:          p.PublicTicketTitle,
+		PublicTicketDescription:    p.PublicTicketDescription,
+		PublicTicketSuccessMessage: p.PublicTicketSuccessMessage,
 	}
 }
 

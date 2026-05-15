@@ -31,6 +31,20 @@ func (s *Service) SendTicketCreatedNotification(projectID uint, ticketNumber, ti
 	s.send(projectID, constants.DiscordEventTicketCreated, message)
 }
 
+func (s *Service) SendPublicTicketCreatedNotification(projectID uint, ticketNumber, title, projectName, guestName, guestEmail string, attachmentCount int) {
+	attachmentInfo := ""
+	if attachmentCount > 0 {
+		attachmentInfo = fmt.Sprintf("\nAttachments: %d", attachmentCount)
+	}
+	guestInfo := guestName
+	if guestEmail != "" {
+		guestInfo = fmt.Sprintf("%s (%s)", guestName, guestEmail)
+	}
+	message := fmt.Sprintf("**New Public Ticket**\n\n**%s** - %s\nProject: %s\nSubmitted by: %s\nSource: Public Page%s",
+		ticketNumber, title, projectName, guestInfo, attachmentInfo)
+	s.send(projectID, constants.DiscordEventPublicTicketCreated, message)
+}
+
 func (s *Service) SendTicketAssignedNotification(projectID uint, ticketNumber, title string, assignees []AssigneeInfo) {
 	mentions := ""
 	for _, a := range assignees {

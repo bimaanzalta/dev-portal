@@ -22,6 +22,13 @@ type Project struct {
 	CreatedAt   time.Time      `json:"created_at"`
 	UpdatedAt   time.Time      `json:"updated_at"`
 	DeletedAt   gorm.DeletedAt `gorm:"index" json:"-"`
+
+	// Public ticket submission
+	PublicTicketEnabled        bool    `gorm:"default:false" json:"public_ticket_enabled"`
+	PublicTicketToken          *string `gorm:"size:64;uniqueIndex" json:"public_ticket_token,omitempty"`
+	PublicTicketTitle          *string `gorm:"size:255" json:"public_ticket_title"`
+	PublicTicketDescription    *string `gorm:"type:text" json:"public_ticket_description"`
+	PublicTicketSuccessMessage *string `gorm:"type:text" json:"public_ticket_success_message"`
 }
 
 type ProjectDeveloper struct {

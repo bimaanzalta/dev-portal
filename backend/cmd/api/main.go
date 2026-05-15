@@ -13,6 +13,7 @@ import (
 	"github.com/dev-portal/backend/internal/modules/comments"
 	"github.com/dev-portal/backend/internal/modules/discord"
 	"github.com/dev-portal/backend/internal/modules/projects"
+	"github.com/dev-portal/backend/internal/modules/public"
 	"github.com/dev-portal/backend/internal/modules/reports"
 	"github.com/dev-portal/backend/internal/modules/tasks"
 	"github.com/dev-portal/backend/internal/modules/tickets"
@@ -78,11 +79,13 @@ func main() {
 	worklogService := worklogs.NewService(worklogRepo, activityRepo)
 	reportService := reports.NewService(db, projectRepo, ticketRepo, userRepo, worklogRepo)
 	taskService := tasks.NewService(taskRepo)
+	publicService := public.NewService(projectRepo, ticketRepo, activityRepo, storageSvc, discordService, cfg.Upload.MaxAttachments)
 
 	// Initialize handlers
 	authHandler := auth.NewHandler(authService, cfg)
 	userHandler := users.NewHandler(userService)
 	projectHandler := projects.NewHandler(projectService)
+	publicHandler := public.NewHandler(publicService)
 	ticketHandler := tickets.NewHandler(ticketService)
 	commentHandler := comments.NewHandler(commentService)
 	worklogHandler := worklogs.NewHandler(worklogService)
@@ -112,6 +115,7 @@ func main() {
 	discord.RegisterRoutes(api, discordHandler, cfg, db)
 	reports.RegisterRoutes(api, reportHandler, cfg, db)
 	tasks.RegisterRoutes(api, taskHandler, cfg, db)
+	public.RegisterRoutes(api, publicHandler)
 
 	_ = discordService // referenced via ticketNotifyFn closure above
 
