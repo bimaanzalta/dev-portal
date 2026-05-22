@@ -1,0 +1,183 @@
+"use client";
+
+import { use, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import api from "@/lib/api";
+import { PageHeader } from "@/components/shared/page-header";
+import { AttachmentList } from "@/components/tickets/attachment-list";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { PriorityBadge } from "@/components/shared/priority-badge";
+import { formatDate, formatDateTime } from "@/lib/utils";
+import { TICKET_TYPE_LABELS } from "@/lib/constants";
+import type { TicketDetail, TicketComment } from "@/types";
+
+// TODO: Replace this placeholder UI with final design from DESIGN.md.
+// Clients see only public comments. No worklogs. No internal data.
+
+export default function ClientTicketDetailPage({
+  params,
+}: {
+  params: Promise<{ ticketNumber: string }>;
+}) {
+  const { ticketNumber } = use(params);
+  const qc = useQueryClient();
+  const [comment, setComment] = useState("");
+  const [commentError, setCommentError] = useState("");
+
+  const { data: ticket } = useQuery({
+    queryKey: ["client-ticket", ticketNumber],
+    queryFn: async () => {
+      const res = await api.get(`/tickets/${ticketNumber}`);
+      return res.data.data as TicketDetail;
+    },
+  });
+
+  // Only fetch public comments
+  const { data: comments } = useQuery({
+    queryKey: ["client-ticket-comments", ticket?.id],
+    queryFn: async () => {
+      const res = await api.get(`/tickets/${ticket!.id}/comments`);
+      const all = res.data.data as TicketComment[];
+      return all.filter((c) => c.visibility === "public");
+    },
+    enabled: !!ticket?.id,
+  });
+
+  const addComment = useMutation({
+    mutationFn: async () => {
+      await api.post(`/tickets/${ticket!.id}/comments`, {
+        comment,
+        visibility: "public",
+      });
+    },
+    onSuccess: () => {
+      setComment("");
+      qc.invalidateQueries({ queryKey: ["client-ticket-comments", ticket?.id] });
+    },
+    onError: () => {
+      setCommentError("Failed to post comment");
+    },
+  });
+
+  if (!ticket) {
+    return (
+      <div className="flex justify-center py-12">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--dp-primary)] border-t-transparent" />
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title={ticket.title}
+        description={`${ticket.ticket_number} · ${ticket.project_name}`}
+      />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Main content */}
+        <div className="lg:col-span-2 space-y-5">
+          {ticket.description && (
+            <div className="rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-5">
+              <h3 className="mb-2 text-sm font-medium text-[var(--dp-ink)]">Description</h3>
+              <p className="whitespace-pre-wrap text-sm text-[var(--dp-ink-muted)]">
+                {ticket.description}
+              </p>
+            </div>
+          )}
+
+          {/* Attachments */}
+          <div className="rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-5">
+            <AttachmentList
+              ticketId={ticket.id}
+              canUpload={true}
+              canDelete={false}
+            />
+          </div>
+
+          {/* Public comments */}
+          <div className="rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-5">
+            <h3 className="mb-3 text-sm font-medium text-[var(--dp-ink)]">
+              Comments ({comments?.length || 0})
+            </h3>
+            <div className="space-y-3">
+              {comments?.map((c) => (
+                <div
+                  key={c.id}
+                  className="rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] p-3"
+                >
+                  <div className="mb-1 flex items-center gap-2 text-xs">
+                    <span className="font-medium text-[var(--dp-ink)]">{c.user_name}</span>
+                    <span className="text-[var(--dp-ink-tertiary)]">
+                      {formatDateTime(c.created_at)}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[var(--dp-ink-muted)]">{c.comment}</p>
+                </div>
+              ))}
+              {!comments?.length && (
+                <p className="text-sm text-[var(--dp-ink-subtle)]">No comments yet</p>
+              )}
+            </div>
+
+            {/* Add comment form */}
+            <div className="mt-4 space-y-2">
+              <textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                rows={3}
+                placeholder="Add a comment…"
+                className="w-full rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-3 py-2 text-sm text-[var(--dp-ink)] placeholder-[var(--dp-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--dp-primary)]"
+              />
+              {commentError && <p className="text-xs text-red-400">{commentError}</p>}
+              <button
+                onClick={() => {
+                  setCommentError("");
+                  addComment.mutate();
+                }}
+                disabled={!comment.trim() || addComment.isPending}
+                className="rounded-md bg-[var(--dp-primary)] px-3 py-1.5 text-sm font-medium text-white hover:bg-[var(--dp-primary-hover)] disabled:opacity-50"
+              >
+                {addComment.isPending ? "Posting…" : "Post Comment"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-4">
+          <div className="rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-5">
+            <dl className="space-y-3 text-sm">
+              <div>
+                <dt className="text-[var(--dp-ink-subtle)]">Status</dt>
+                <dd className="mt-0.5">
+                  <StatusBadge status={ticket.status} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[var(--dp-ink-subtle)]">Priority</dt>
+                <dd className="mt-0.5">
+                  <PriorityBadge priority={ticket.priority} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[var(--dp-ink-subtle)]">Type</dt>
+                <dd className="mt-0.5 text-[var(--dp-ink)]">
+                  {TICKET_TYPE_LABELS[ticket.type]}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[var(--dp-ink-subtle)]">Due date</dt>
+                <dd className="mt-0.5 text-[var(--dp-ink)]">{formatDate(ticket.due_date)}</dd>
+              </div>
+              <div>
+                <dt className="text-[var(--dp-ink-subtle)]">Submitted</dt>
+                <dd className="mt-0.5 text-[var(--dp-ink)]">{formatDate(ticket.created_at)}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

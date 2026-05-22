@@ -1,0 +1,62 @@
+"use client";
+
+// TODO: Replace this placeholder UI with final design from DESIGN.md.
+import { TASK_STATUSES, TASK_PRIORITIES } from "@/features/tasks/schemas";
+import type { TaskFilters } from "@/features/tasks/api";
+
+const STATUS_LABELS: Record<string, string> = {
+  todo: "To Do", in_progress: "In Progress", blocked: "Blocked",
+  review: "Review", completed: "Completed", cancelled: "Cancelled",
+};
+const PRIORITY_LABELS: Record<string, string> = {
+  p0: "P0 – Critical", p1: "P1 – High", p2: "P2 – Medium", p3: "P3 – Low",
+};
+
+interface Props {
+  filters: TaskFilters & { search?: string };
+  onChange: (filters: TaskFilters & { search?: string }) => void;
+  showProjectFilter?: boolean;
+}
+
+const selectClass =
+  "rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-3 py-1.5 text-sm text-[var(--dp-ink)] focus:outline-none focus:ring-1 focus:ring-[var(--dp-primary)]";
+
+export function TaskFilters({ filters, onChange, showProjectFilter: _ }: Props) {
+  const set = (key: keyof typeof filters, value: string) =>
+    onChange({ ...filters, [key]: value || undefined });
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <input
+        type="search"
+        placeholder="Search tasks…"
+        value={filters.search ?? ""}
+        onChange={(e) => set("search", e.target.value)}
+        className="rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-3 py-1.5 text-sm text-[var(--dp-ink)] placeholder-[var(--dp-ink-subtle)] focus:outline-none focus:ring-1 focus:ring-[var(--dp-primary)] min-w-[180px]"
+      />
+
+      <select value={filters.status ?? ""} onChange={(e) => set("status", e.target.value)} className={selectClass}>
+        <option value="">All Statuses</option>
+        {TASK_STATUSES.map((s) => (
+          <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+        ))}
+      </select>
+
+      <select value={filters.priority ?? ""} onChange={(e) => set("priority", e.target.value)} className={selectClass}>
+        <option value="">All Priorities</option>
+        {TASK_PRIORITIES.map((p) => (
+          <option key={p} value={p}>{PRIORITY_LABELS[p]}</option>
+        ))}
+      </select>
+
+      {(filters.status || filters.priority || filters.search) && (
+        <button
+          onClick={() => onChange({})}
+          className="rounded-md px-3 py-1.5 text-sm text-[var(--dp-ink-subtle)] hover:text-[var(--dp-ink)] border border-[var(--dp-hairline)] hover:bg-[var(--dp-surface-2)]"
+        >
+          Clear
+        </button>
+      )}
+    </div>
+  );
+}
