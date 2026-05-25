@@ -8,6 +8,23 @@ import (
 	"gorm.io/gorm"
 )
 
+type TaskAttachment struct {
+	ID           uint           `gorm:"primaryKey" json:"id"`
+	TaskID       uint           `gorm:"index;not null" json:"task_id"`
+	UploadedBy   uint           `gorm:"index;not null" json:"uploaded_by"`
+	Uploader     users.User     `gorm:"foreignKey:UploadedBy" json:"uploader,omitempty"`
+	OriginalName string         `gorm:"size:255;not null" json:"original_name"`
+	FileName     string         `gorm:"size:255;not null" json:"file_name"`
+	FilePath     string         `gorm:"size:500;not null" json:"-"`
+	StorageDisk  string         `gorm:"size:50;not null;default:local" json:"storage_disk"`
+	FileExt      string         `gorm:"size:20" json:"file_ext"`
+	MimeType     string         `gorm:"size:100" json:"mime_type"`
+	FileSize     int64          `json:"file_size"`
+	CreatedAt    time.Time      `json:"created_at"`
+	UpdatedAt    time.Time      `json:"updated_at"`
+	DeletedAt    gorm.DeletedAt `gorm:"index" json:"-"`
+}
+
 type DeveloperTask struct {
 	ID               uint              `gorm:"primaryKey" json:"id"`
 	Title            string            `gorm:"size:500;not null" json:"title"`

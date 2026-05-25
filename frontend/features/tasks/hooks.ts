@@ -11,6 +11,9 @@ import {
   updateTaskPriority,
   fetchTaskSummary,
   fetchMyTaskSummary,
+  fetchTaskAttachments,
+  uploadTaskAttachment,
+  deleteTaskAttachment,
   type TaskFilters,
 } from "./api";
 import type { CreateTaskInput, UpdateTaskInput } from "./schemas";
@@ -20,6 +23,7 @@ export const taskKeys = {
   list: (filters: TaskFilters) => ["tasks", "list", filters] as const,
   my: (filters?: { status?: string; priority?: string }) => ["tasks", "my", filters] as const,
   detail: (id: number) => ["tasks", id] as const,
+  attachments: (id: number) => ["tasks", id, "attachments"] as const,
   summary: () => ["tasks", "summary"] as const,
   mySummary: () => ["tasks", "my-summary"] as const,
 };
@@ -63,7 +67,8 @@ export function useMyTaskSummary() {
 export function useCreateTask() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: CreateTaskInput) => createTask(data),
+    mutationFn: ({ data, files }: { data: CreateTaskInput; files?: File[] }) =>
+      createTask(data, files),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: taskKeys.all });
     },
@@ -120,6 +125,34 @@ export function useUpdateTaskPriority(id: number) {
     onSuccess: (updated) => {
       qc.setQueryData(taskKeys.detail(id), updated);
       qc.invalidateQueries({ queryKey: taskKeys.all });
+    },
+  });
+}
+
+export function useTaskAttachments(taskId: number) {
+  return useQuery({
+    queryKey: taskKeys.attachments(taskId),
+    queryFn: () => fetchTaskAttachments(taskId),
+    enabled: !!taskId,
+  });
+}
+
+export function useUploadTaskAttachment(taskId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (file: File) => uploadTaskAttachment(taskId, file),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: taskKeys.attachments(taskId) });
+    },
+  });
+}
+
+export function useDeleteTaskAttachment(taskId: number) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (attachmentId: number) => deleteTaskAttachment(taskId, attachmentId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: taskKeys.attachments(taskId) });
     },
   });
 }

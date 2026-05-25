@@ -54,7 +54,7 @@ func (s *Service) CreateWithFiles(req *CreateTicketRequest, createdBy uint, file
 		}
 		att := &TicketAttachment{
 			TicketID:     detail.ID,
-			UploadedBy:   createdBy,
+			UploadedBy:   &createdBy,
 			OriginalName: saved.OriginalName,
 			FileName:     saved.StoredName,
 			FilePath:     saved.FilePath,
@@ -70,7 +70,7 @@ func (s *Service) CreateWithFiles(req *CreateTicketRequest, createdBy uint, file
 		fieldName := saved.OriginalName
 		s.activityRepo.Create(&activity.TicketActivity{
 			TicketID:  detail.ID,
-			UserID:    createdBy,
+			UserID:    &createdBy,
 			Action:    constants.ActionAttachmentAdded,
 			Field:     &fieldName,
 			CreatedAt: time.Now(),
@@ -106,7 +106,7 @@ func (s *Service) Create(req *CreateTicketRequest, createdBy uint) (*TicketDetai
 		Type:           req.Type,
 		Status:         constants.TicketStatusNew,
 		Priority:       priority,
-		CreatedBy:      createdBy,
+		CreatedBy:      &createdBy,
 		EstimatedHours: req.EstimatedHours,
 	}
 
@@ -124,7 +124,7 @@ func (s *Service) Create(req *CreateTicketRequest, createdBy uint) (*TicketDetai
 	// Log activity
 	s.activityRepo.Create(&activity.TicketActivity{
 		TicketID:  ticket.ID,
-		UserID:    createdBy,
+		UserID:    &createdBy,
 		Action:    constants.ActionCreated,
 		CreatedAt: time.Now(),
 	})
@@ -416,7 +416,7 @@ func (s *Service) Reopen(ticketID uint, userID uint) error {
 func (s *Service) logFieldChange(ticketID, userID uint, action, field, oldVal, newVal string) {
 	s.activityRepo.Create(&activity.TicketActivity{
 		TicketID:  ticketID,
-		UserID:    userID,
+		UserID:    &userID,
 		Action:    action,
 		Field:     &field,
 		OldValue:  &oldVal,
@@ -461,7 +461,7 @@ func (s *Service) UploadAttachment(ticketID, uploaderID uint, fh *multipart.File
 
 	att := &TicketAttachment{
 		TicketID:     ticketID,
-		UploadedBy:   uploaderID,
+		UploadedBy:   &uploaderID,
 		OriginalName: saved.OriginalName,
 		FileName:     saved.StoredName,
 		FilePath:     saved.FilePath,
@@ -478,7 +478,7 @@ func (s *Service) UploadAttachment(ticketID, uploaderID uint, fh *multipart.File
 	fieldName := saved.OriginalName
 	s.activityRepo.Create(&activity.TicketActivity{
 		TicketID:  ticketID,
-		UserID:    uploaderID,
+		UserID:    &uploaderID,
 		Action:    constants.ActionAttachmentAdded,
 		Field:     &fieldName,
 		CreatedAt: time.Now(),
@@ -522,7 +522,7 @@ func (s *Service) DeleteAttachment(ticketID, attachmentID, userID uint) error {
 
 	s.activityRepo.Create(&activity.TicketActivity{
 		TicketID:  ticketID,
-		UserID:    userID,
+		UserID:    &userID,
 		Action:    constants.ActionAttachmentDeleted,
 		Field:     &originalName,
 		CreatedAt: time.Now(),

@@ -193,8 +193,8 @@ func TestSubmitTicket_Success(t *testing.T) {
 	if ticket.Source != "public" {
 		t.Errorf("expected source=public, got %q", ticket.Source)
 	}
-	if ticket.CreatedBy != 0 {
-		t.Errorf("expected CreatedBy=0 for guest, got %d", ticket.CreatedBy)
+	if ticket.CreatedBy != nil {
+		t.Errorf("expected CreatedBy=nil for guest, got %v", *ticket.CreatedBy)
 	}
 	if ticket.GuestName == nil || *ticket.GuestName != "Alice" {
 		t.Errorf("expected GuestName='Alice'")

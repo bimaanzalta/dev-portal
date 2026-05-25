@@ -27,16 +27,24 @@ export default function MyTicketsPage() {
     <div>
       <PageHeader title="My Tickets" description="Tickets assigned to you" />
       {!tickets?.length ? (
-        <EmptyState title="No tickets assigned" description="You have no tickets assigned to you" icon={<ListTodo className="h-8 w-8" />} />
+        <EmptyState
+          title="No tickets assigned"
+          description="You have no tickets assigned to you"
+          icon={<ListTodo className="h-8 w-8" />}
+        />
       ) : (
         <div className="space-y-2">
           {tickets.map((ticket) => (
-            <Link key={ticket.id} href={`/tickets/${ticket.ticket_number}`} className="flex items-center justify-between rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] px-4 py-3 transition-colors hover:bg-[var(--dp-surface-2)]">
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-[var(--dp-ink-subtle)]">{ticket.ticket_number}</span>
-                <span className="text-sm text-[var(--dp-ink)]">{ticket.title}</span>
+            <Link
+              key={ticket.id}
+              href={`/tickets/${ticket.ticket_number}`}
+              className="flex flex-col gap-2 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] px-4 py-3 transition-colors hover:bg-[var(--dp-surface-2)] sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="shrink-0 font-mono text-xs text-[var(--dp-ink-subtle)]">{ticket.ticket_number}</span>
+                <span className="truncate text-sm text-[var(--dp-ink)]">{ticket.title}</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <PriorityBadge priority={ticket.priority} />
                 <StatusBadge status={ticket.status} />
               </div>

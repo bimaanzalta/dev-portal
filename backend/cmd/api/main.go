@@ -78,7 +78,7 @@ func main() {
 	commentService := comments.NewService(commentRepo, activityRepo)
 	worklogService := worklogs.NewService(worklogRepo, activityRepo)
 	reportService := reports.NewService(db, projectRepo, ticketRepo, userRepo, worklogRepo)
-	taskService := tasks.NewService(taskRepo)
+	taskService := tasks.NewService(taskRepo, storageSvc, cfg.Upload.MaxAttachments)
 	publicService := public.NewService(projectRepo, ticketRepo, activityRepo, storageSvc, discordService, cfg.Upload.MaxAttachments)
 
 	// Initialize handlers

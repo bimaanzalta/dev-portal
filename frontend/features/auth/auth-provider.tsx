@@ -6,7 +6,20 @@ import api from "@/lib/api";
 import { AuthContext } from "@/lib/auth";
 import type { MeResponse } from "@/types";
 
-const PUBLIC_PATHS = ["/login", "/auth/waiting-approval", "/auth/rejected", "/auth/suspended"];
+// Paths that require an active session. Everything else (e.g. public /{slug} forms) is open.
+const PROTECTED_PATH_PREFIXES = [
+  "/dashboard",
+  "/projects",
+  "/tickets",
+  "/my-tickets",
+  "/my-tasks",
+  "/tasks",
+  "/developers",
+  "/reports",
+  "/settings",
+  "/client",
+  "/reporter",
+];
 
 function getDashboardPath(user: MeResponse): string {
   const slug = user.role_slug;
@@ -60,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Only redirect to /login when the session is genuinely gone (401).
         // Other errors (network blip, 500) should not log the user out.
         const status = (err as { response?: { status?: number } })?.response?.status;
-        if (status === 401 && !PUBLIC_PATHS.some((p) => pathname.startsWith(p))) {
+        if (status === 401 && PROTECTED_PATH_PREFIXES.some((p) => pathname.startsWith(p))) {
           router.replace("/login");
         }
       } finally {

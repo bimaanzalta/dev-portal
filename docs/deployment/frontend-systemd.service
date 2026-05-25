@@ -1,5 +1,6 @@
 [Unit]
 Description=Dev Portal Frontend (Next.js)
+Documentation=https://github.com/your-org/dev-portal
 After=network.target
 
 [Service]
@@ -7,13 +8,32 @@ Type=simple
 User=www-data
 Group=www-data
 WorkingDirectory=/opt/dev-portal/frontend
+
+# Start Next.js production server
 ExecStart=/usr/bin/node /opt/dev-portal/frontend/node_modules/.bin/next start -p 3000
+
+# Environment
 Environment=NODE_ENV=production
 EnvironmentFile=/opt/dev-portal/frontend/.env
+
+# Restart policy
 Restart=on-failure
 RestartSec=5
+StartLimitInterval=60
+StartLimitBurst=3
+
+# Logging
 StandardOutput=journal
 StandardError=journal
+SyslogIdentifier=dev-portal-frontend
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+# Resource limits — Next.js can be memory-hungry on large builds
+LimitNOFILE=65535
 
 [Install]
 WantedBy=multi-user.target

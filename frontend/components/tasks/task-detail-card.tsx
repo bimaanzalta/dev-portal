@@ -4,6 +4,8 @@
 import { TaskStatusBadge } from "./task-status-badge";
 import { TaskPriorityBadge } from "./task-priority-badge";
 import { TaskQuickStatusActions } from "./task-quick-status-actions";
+import { TaskAttachmentPanel } from "./task-attachment-panel";
+import { useAuth } from "@/lib/auth";
 import type { Task } from "@/features/tasks/types";
 
 interface Props {
@@ -22,6 +24,7 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export function TaskDetailCard({ task, canManage, onStatusChange }: Props) {
+  const { user } = useAuth();
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -96,6 +99,13 @@ export function TaskDetailCard({ task, canManage, onStatusChange }: Props) {
           </a>
         </div>
       )}
+
+      {/* Attachments */}
+      <TaskAttachmentPanel
+        taskId={task.id}
+        canDelete={canManage}
+        currentUserId={user?.id}
+      />
     </div>
   );
 }

@@ -110,18 +110,58 @@ func seedProjects(db *gorm.DB) {
 	var admin users.User
 	db.Where("email = ?", "admin@devportal.com").First(&admin)
 
-	projectData := []projects.Project{
-		{Name: "Belanja Smart", Slug: "belanja-smart", Status: constants.ProjectStatusMaintain, Priority: constants.PriorityMedium, CreatedBy: admin.ID},
-		{Name: "Qaraa Pages", Slug: "qaraa-pages", Status: constants.ProjectStatusDevelop, Priority: constants.PriorityHigh, CreatedBy: admin.ID},
-		{Name: "Alquran.ai Console", Slug: "alquran-ai-console", Status: constants.ProjectStatusMaintain, Priority: constants.PriorityMedium, CreatedBy: admin.ID},
-		{Name: "Sadana Gadai Syariah", Slug: "sadana-gadai-syariah", Status: constants.ProjectStatusMaintain, Priority: constants.PriorityLow, CreatedBy: admin.ID},
+	type projectSeed struct {
+		project            projects.Project
+		publicTitle        string
+		publicDescription  string
+		publicSuccessMsg   string
 	}
 
-	for _, p := range projectData {
+	seeds := []projectSeed{
+		{
+			project:           projects.Project{Name: "Belanja Smart", Slug: "belanja-smart", Status: constants.ProjectStatusMaintain, Priority: constants.PriorityMedium, CreatedBy: admin.ID},
+			publicTitle:       "Submit a ticket — Belanja Smart",
+			publicDescription: "Report an issue or request a feature for the Belanja Smart platform.",
+			publicSuccessMsg:  "Thank you! Your ticket has been submitted and our team will review it shortly.",
+		},
+		{
+			project:           projects.Project{Name: "Qaraa Pages", Slug: "qaraa-pages", Status: constants.ProjectStatusDevelop, Priority: constants.PriorityHigh, CreatedBy: admin.ID},
+			publicTitle:       "Submit a ticket — Qaraa Pages",
+			publicDescription: "Report an issue or request a feature for Qaraa Pages.",
+			publicSuccessMsg:  "Thank you! Your ticket has been submitted and our team will review it shortly.",
+		},
+		{
+			project:           projects.Project{Name: "Alquran.ai Console", Slug: "alquran-ai-console", Status: constants.ProjectStatusMaintain, Priority: constants.PriorityMedium, CreatedBy: admin.ID},
+			publicTitle:       "Submit a ticket — Alquran.ai Console",
+			publicDescription: "Report an issue or request a feature for the Alquran.ai Console.",
+			publicSuccessMsg:  "Thank you! Your ticket has been submitted and our team will review it shortly.",
+		},
+		{
+			project:           projects.Project{Name: "Sadana Gadai Syariah", Slug: "sadana-gadai-syariah", Status: constants.ProjectStatusMaintain, Priority: constants.PriorityLow, CreatedBy: admin.ID},
+			publicTitle:       "Submit a ticket — Sadana Gadai Syariah",
+			publicDescription: "Report an issue or request a feature for Sadana Gadai Syariah.",
+			publicSuccessMsg:  "Thank you! Your ticket has been submitted and our team will review it shortly.",
+		},
+	}
+
+	for _, s := range seeds {
 		var existing projects.Project
-		if db.Where("slug = ?", p.Slug).First(&existing).Error != nil {
-			db.Create(&p)
-			fmt.Printf("Created project: %s\n", p.Name)
+		if db.Where("slug = ?", s.project.Slug).First(&existing).Error != nil {
+			s.project.PublicTicketEnabled = true
+			s.project.PublicTicketTitle = &s.publicTitle
+			s.project.PublicTicketDescription = &s.publicDescription
+			s.project.PublicTicketSuccessMessage = &s.publicSuccessMsg
+			db.Create(&s.project)
+			fmt.Printf("Created project: %s\n", s.project.Name)
+		} else {
+			// Ensure public ticket submission is enabled on existing rows
+			db.Model(&existing).Updates(map[string]any{
+				"public_ticket_enabled":         true,
+				"public_ticket_title":           s.publicTitle,
+				"public_ticket_description":     s.publicDescription,
+				"public_ticket_success_message": s.publicSuccessMsg,
+			})
+			fmt.Printf("Updated project: %s\n", s.project.Name)
 		}
 	}
 
@@ -139,8 +179,8 @@ func seedProjects(db *gorm.DB) {
 
 func seedTickets(db *gorm.DB) {
 	var client, reporter, dev users.User
-	db.Where("email = ?", "client@devportal.com").First(&client)
-	db.Where("email = ?", "reporter@devportal.com").First(&reporter)
+	db.Where("email = ?", "client@example.com").First(&client)
+	db.Where("email = ?", "reporter@example.com").First(&reporter)
 	db.Where("email = ?", "dev1@devportal.com").First(&dev)
 
 	var proj projects.Project
@@ -151,18 +191,21 @@ func seedTickets(db *gorm.DB) {
 	}
 
 	ticketData := []tickets.Ticket{
-		{TicketNumber: "TKT-1-0001", ProjectID: proj.ID, Title: "Login page returns 500 error", Type: constants.TicketTypeBug, Status: constants.TicketStatusNew, Priority: constants.PriorityHigh, CreatedBy: client.ID},
-		{TicketNumber: "TKT-1-0002", ProjectID: proj.ID, Title: "Database connection timeout", Type: constants.TicketTypeError, Status: constants.TicketStatusAssigned, Priority: constants.PriorityUrgent, CreatedBy: reporter.ID, PrimaryAssigneeID: &dev.ID},
-		{TicketNumber: "TKT-1-0003", ProjectID: proj.ID, Title: "Add export to PDF feature", Type: constants.TicketTypeFeatureRequest, Status: constants.TicketStatusInProgress, Priority: constants.PriorityMedium, CreatedBy: client.ID, PrimaryAssigneeID: &dev.ID},
-		{TicketNumber: "TKT-1-0004", ProjectID: proj.ID, Title: "Update SSL certificates", Type: constants.TicketTypeMaintenance, Status: constants.TicketStatusNew, Priority: constants.PriorityLow, CreatedBy: reporter.ID},
-		{TicketNumber: "TKT-1-0005", ProjectID: proj.ID, Title: "Payment gateway integration blocked", Type: constants.TicketTypeBug, Status: constants.TicketStatusBlocked, Priority: constants.PriorityHigh, CreatedBy: client.ID, PrimaryAssigneeID: &dev.ID},
-		{TicketNumber: "TKT-1-0006", ProjectID: proj.ID, Title: "Critical production outage", Type: constants.TicketTypeBug, Status: constants.TicketStatusNew, Priority: constants.PriorityUrgent, CreatedBy: reporter.ID},
+		{TicketNumber: "TKT-1-0001", ProjectID: proj.ID, Title: "Login page returns 500 error", Type: constants.TicketTypeBug, Status: constants.TicketStatusNew, Priority: constants.PriorityHigh, CreatedBy: &client.ID},
+		{TicketNumber: "TKT-1-0002", ProjectID: proj.ID, Title: "Database connection timeout", Type: constants.TicketTypeError, Status: constants.TicketStatusAssigned, Priority: constants.PriorityUrgent, CreatedBy: &reporter.ID, PrimaryAssigneeID: &dev.ID},
+		{TicketNumber: "TKT-1-0003", ProjectID: proj.ID, Title: "Add export to PDF feature", Type: constants.TicketTypeFeatureRequest, Status: constants.TicketStatusInProgress, Priority: constants.PriorityMedium, CreatedBy: &client.ID, PrimaryAssigneeID: &dev.ID},
+		{TicketNumber: "TKT-1-0004", ProjectID: proj.ID, Title: "Update SSL certificates", Type: constants.TicketTypeMaintenance, Status: constants.TicketStatusNew, Priority: constants.PriorityLow, CreatedBy: &reporter.ID},
+		{TicketNumber: "TKT-1-0005", ProjectID: proj.ID, Title: "Payment gateway integration blocked", Type: constants.TicketTypeBug, Status: constants.TicketStatusBlocked, Priority: constants.PriorityHigh, CreatedBy: &client.ID, PrimaryAssigneeID: &dev.ID},
+		{TicketNumber: "TKT-1-0006", ProjectID: proj.ID, Title: "Critical production outage", Type: constants.TicketTypeBug, Status: constants.TicketStatusNew, Priority: constants.PriorityUrgent, CreatedBy: &reporter.ID},
 	}
 
 	for _, t := range ticketData {
 		var existing tickets.Ticket
 		if db.Where("ticket_number = ?", t.TicketNumber).First(&existing).Error != nil {
-			db.Create(&t)
+			if err := db.Create(&t).Error; err != nil {
+				fmt.Printf("Failed to create ticket %s: %v\n", t.TicketNumber, err)
+				continue
+			}
 			fmt.Printf("Created ticket: %s\n", t.Title)
 
 			// Add assignee for assigned tickets

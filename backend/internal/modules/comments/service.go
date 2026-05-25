@@ -36,7 +36,7 @@ func (s *Service) Create(ticketID, userID uint, req *CreateCommentRequest) (*Com
 	// Log activity
 	s.activityRepo.Create(&activity.TicketActivity{
 		TicketID:  ticketID,
-		UserID:    userID,
+		UserID:    &userID,
 		Action:    constants.ActionCommentAdded,
 		CreatedAt: time.Now(),
 	})

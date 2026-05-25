@@ -37,4 +37,10 @@ func RegisterRoutes(r *gin.RouterGroup, handler *Handler, cfg *config.Config, db
 	group.PATCH("/:id/status", middleware.RequireRoles(db, allInternal...), handler.UpdateStatus)
 	group.PATCH("/:id/owner", middleware.RequireRoles(db, managers...), handler.UpdateOwner)
 	group.PATCH("/:id/priority", middleware.RequireRoles(db, managers...), handler.UpdatePriority)
+
+	// Attachments — all internal roles can read/upload; delete is self-upload or manager
+	group.GET("/:id/attachments", middleware.RequireRoles(db, allInternal...), handler.GetAttachments)
+	group.POST("/:id/attachments", middleware.RequireRoles(db, allInternal...), handler.UploadAttachment)
+	group.GET("/:id/attachments/:attachmentId/download", middleware.RequireRoles(db, allInternal...), handler.DownloadAttachment)
+	group.DELETE("/:id/attachments/:attachmentId", middleware.RequireRoles(db, allInternal...), handler.DeleteAttachment)
 }

@@ -27,7 +27,6 @@ export default function CreateProjectPage() {
         start_date: form.get("start_date") || undefined,
         deadline: form.get("deadline") || undefined,
       });
-      // If public ticket is enabled, immediately patch the settings
       if (publicEnabled) {
         const id = res.data.data?.id;
         if (id) {
@@ -48,13 +47,17 @@ export default function CreateProjectPage() {
     }
   }
 
-  const inputCls = "w-full rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-3 py-2 text-sm text-[var(--dp-ink)] placeholder:text-[var(--dp-ink-tertiary)] focus:border-[var(--dp-primary)] focus:outline-none";
+  const inputCls =
+    "w-full rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-3 py-2 text-sm text-[var(--dp-ink)] placeholder:text-[var(--dp-ink-tertiary)] focus:border-[var(--dp-primary)] focus:outline-none";
 
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Create Project" />
       {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
-      <form onSubmit={handleSubmit} className="space-y-4 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-6">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-4 sm:p-6"
+      >
         <div>
           <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Name *</label>
           <input name="name" required className={inputCls} placeholder="Project name" />
@@ -63,17 +66,21 @@ export default function CreateProjectPage() {
           <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Description</label>
           <textarea name="description" rows={3} className={inputCls} placeholder="Brief description" />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Status *</label>
             <select name="status" required className={inputCls}>
-              {PROJECT_STATUSES.map((s) => <option key={s} value={s}>{PROJECT_STATUS_LABELS[s]}</option>)}
+              {PROJECT_STATUSES.map((s) => (
+                <option key={s} value={s}>{PROJECT_STATUS_LABELS[s]}</option>
+              ))}
             </select>
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Priority *</label>
             <select name="priority" required className={inputCls} defaultValue="medium">
-              {TICKET_PRIORITIES.map((p) => <option key={p} value={p}>{TICKET_PRIORITY_LABELS[p]}</option>)}
+              {TICKET_PRIORITIES.map((p) => (
+                <option key={p} value={p}>{TICKET_PRIORITY_LABELS[p]}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -81,7 +88,7 @@ export default function CreateProjectPage() {
           <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Client Name</label>
           <input name="client_name" className={inputCls} placeholder="Client or company name" />
         </div>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Start Date</label>
             <input name="start_date" type="date" className={inputCls} />
@@ -94,7 +101,7 @@ export default function CreateProjectPage() {
 
         {/* Public Ticket Submission */}
         <div className="rounded-lg border border-[var(--dp-hairline)] p-4 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-[var(--dp-ink)]">Public Ticket Submission</p>
               <p className="text-xs text-[var(--dp-ink-subtle)]">Allow guests to submit tickets without logging in</p>
@@ -102,11 +109,15 @@ export default function CreateProjectPage() {
             <button
               type="button"
               onClick={() => setPublicEnabled((v) => !v)}
-              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
                 publicEnabled ? "bg-[var(--dp-primary)]" : "bg-[var(--dp-surface-3)]"
               }`}
             >
-              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${publicEnabled ? "translate-x-5" : "translate-x-1"}`} />
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                  publicEnabled ? "translate-x-5" : "translate-x-1"
+                }`}
+              />
             </button>
           </div>
           {publicEnabled && (
@@ -117,19 +128,38 @@ export default function CreateProjectPage() {
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Form Description</label>
-                <textarea name="public_ticket_description" rows={2} className={inputCls} placeholder="Instructions shown to the guest above the form" />
+                <textarea
+                  name="public_ticket_description"
+                  rows={2}
+                  className={inputCls}
+                  placeholder="Instructions shown to the guest above the form"
+                />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[var(--dp-ink-subtle)]">Success Message</label>
-                <input name="public_ticket_success_message" className={inputCls} placeholder="e.g. Thank you! We'll be in touch soon." />
+                <input
+                  name="public_ticket_success_message"
+                  className={inputCls}
+                  placeholder="e.g. Thank you! We'll be in touch soon."
+                />
               </div>
             </div>
           )}
         </div>
 
-        <div className="flex justify-end gap-3 pt-2">
-          <button type="button" onClick={() => router.back()} className="rounded-md px-4 py-2 text-sm text-[var(--dp-ink-subtle)] hover:text-[var(--dp-ink)]">Cancel</button>
-          <button type="submit" disabled={loading} className="rounded-md bg-[var(--dp-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--dp-primary-hover)] disabled:opacity-50">
+        <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="w-full rounded-md px-4 py-2 text-sm text-[var(--dp-ink-subtle)] hover:text-[var(--dp-ink)] sm:w-auto"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-md bg-[var(--dp-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--dp-primary-hover)] disabled:opacity-50 sm:w-auto"
+          >
             {loading ? "Creating..." : "Create Project"}
           </button>
         </div>

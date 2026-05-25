@@ -5,17 +5,17 @@ import "time"
 // --- Request DTOs ---
 
 type CreateTaskRequest struct {
-	Title            string  `json:"title" binding:"required"`
-	Description      *string `json:"description"`
-	Priority         string  `json:"priority" binding:"required"`
-	Status           string  `json:"status"`
-	ProjectID        *uint   `json:"project_id"`
-	OwnerID          *uint   `json:"owner_id"`
-	StartDate        *string `json:"start_date"`
-	EndDate          *string `json:"end_date"`
-	Notes            *string `json:"notes"`
-	DiscordThreadURL *string `json:"discord_thread_url"`
-	Source           *string `json:"source"`
+	Title            string  `json:"title"             form:"title"              binding:"required"`
+	Description      *string `json:"description"       form:"description"`
+	Priority         string  `json:"priority"          form:"priority"           binding:"required"`
+	Status           string  `json:"status"            form:"status"`
+	ProjectID        *uint   `json:"project_id"        form:"project_id"`
+	OwnerID          *uint   `json:"owner_id"          form:"owner_id"`
+	StartDate        *string `json:"start_date"        form:"start_date"`
+	EndDate          *string `json:"end_date"          form:"end_date"`
+	Notes            *string `json:"notes"             form:"notes"`
+	DiscordThreadURL *string `json:"discord_thread_url" form:"discord_thread_url"`
+	Source           *string `json:"source"            form:"source"`
 }
 
 type UpdateTaskRequest struct {
@@ -119,6 +119,40 @@ func ToTaskResponseList(list []DeveloperTask) []TaskResponse {
 	result := make([]TaskResponse, len(list))
 	for i, t := range list {
 		result[i] = ToTaskResponse(&t)
+	}
+	return result
+}
+
+type TaskAttachmentResponse struct {
+	ID           uint   `json:"id"`
+	TaskID       uint   `json:"task_id"`
+	OriginalName string `json:"original_name"`
+	FileExt      string `json:"file_ext"`
+	MimeType     string `json:"mime_type"`
+	FileSize     int64  `json:"file_size"`
+	UploaderID   uint   `json:"uploader_id"`
+	UploaderName string `json:"uploader_name"`
+	CreatedAt    string `json:"created_at"`
+}
+
+func ToTaskAttachmentResponse(a *TaskAttachment) TaskAttachmentResponse {
+	return TaskAttachmentResponse{
+		ID:           a.ID,
+		TaskID:       a.TaskID,
+		OriginalName: a.OriginalName,
+		FileExt:      a.FileExt,
+		MimeType:     a.MimeType,
+		FileSize:     a.FileSize,
+		UploaderID:   a.UploadedBy,
+		UploaderName: a.Uploader.Name,
+		CreatedAt:    a.CreatedAt.Format("2006-01-02T15:04:05Z"),
+	}
+}
+
+func ToTaskAttachmentResponseList(list []TaskAttachment) []TaskAttachmentResponse {
+	result := make([]TaskAttachmentResponse, len(list))
+	for i, a := range list {
+		result[i] = ToTaskAttachmentResponse(&a)
 	}
 	return result
 }

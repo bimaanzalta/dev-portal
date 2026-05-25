@@ -52,7 +52,7 @@ type TicketResponse struct {
 	Status            string     `json:"status"`
 	Priority          string     `json:"priority"`
 	Source            string     `json:"source"`
-	CreatedBy         uint       `json:"created_by"`
+	CreatedBy         *uint      `json:"created_by"`
 	CreatorName       string     `json:"creator_name"`
 	PrimaryAssigneeID *uint      `json:"primary_assignee_id"`
 	PrimaryAssignee   *string    `json:"primary_assignee_name"`
@@ -90,7 +90,7 @@ type AssigneeResponse struct {
 
 func ToTicketResponse(t *Ticket) TicketResponse {
 	creatorName := t.Creator.Name
-	if t.CreatedBy == 0 || creatorName == "" {
+	if t.CreatedBy == nil || creatorName == "" {
 		creatorName = "Public Submission"
 	}
 	resp := TicketResponse{
@@ -138,7 +138,7 @@ type AttachmentResponse struct {
 	FileExt      string `json:"file_ext"`
 	MimeType     string `json:"mime_type"`
 	FileSize     int64  `json:"file_size"`
-	UploaderID   uint   `json:"uploader_id"`
+	UploaderID   *uint  `json:"uploader_id"`
 	UploaderName string `json:"uploader_name"`
 	CreatedAt    string `json:"created_at"`
 }

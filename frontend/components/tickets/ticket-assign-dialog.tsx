@@ -71,8 +71,8 @@ export function TicketAssignDialog({ ticket, open, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
-      <div className="w-full max-w-sm rounded-xl border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+      <div className="w-full max-w-sm rounded-xl border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-4 shadow-xl sm:p-6">
         <h2 className="mb-1 text-base font-semibold text-[var(--dp-ink)]">Manage Assignees</h2>
         <p className="mb-4 text-sm text-[var(--dp-ink-muted)]">{ticket.ticket_number} · {ticket.title}</p>
 

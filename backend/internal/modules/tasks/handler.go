@@ -2,6 +2,7 @@ package tasks
 
 import (
 	"errors"
+	"mime/multipart"
 	"strconv"
 
 	apperrors "github.com/dev-portal/backend/internal/pkg/errors"
@@ -54,13 +55,20 @@ func (h *Handler) GetMy(c *gin.Context) {
 
 func (h *Handler) Create(c *gin.Context) {
 	var req CreateTaskRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
+	if err := c.ShouldBind(&req); err != nil {
 		response.BadRequest(c, "Invalid request: "+err.Error(), nil)
 		return
 	}
 
+	var files []*multipart.FileHeader
+	if mf, err := c.MultipartForm(); err == nil && mf != nil {
+		if fhs, ok := mf.File["attachments[]"]; ok {
+			files = fhs
+		}
+	}
+
 	callerID, _ := c.Get("user_id")
-	task, err := h.service.Create(&req, callerID.(uint))
+	task, err := h.service.CreateWithFiles(&req, callerID.(uint), files)
 	if err != nil {
 		response.BadRequest(c, err.Error(), nil)
 		return
@@ -182,6 +190,85 @@ func (h *Handler) UpdatePriority(c *gin.Context) {
 		return
 	}
 	response.Success(c, "Task priority updated", task)
+}
+
+// --- Attachment handlers ---
+
+func (h *Handler) GetAttachments(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid task ID", nil)
+		return
+	}
+	list, err := h.service.GetAttachments(uint(id))
+	if err != nil {
+		response.InternalError(c)
+		return
+	}
+	response.Success(c, "Attachments retrieved", list)
+}
+
+func (h *Handler) UploadAttachment(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid task ID", nil)
+		return
+	}
+	fh, err := c.FormFile("file")
+	if err != nil {
+		response.BadRequest(c, "File is required", nil)
+		return
+	}
+	callerID, _ := c.Get("user_id")
+	att, err := h.service.UploadAttachment(uint(id), callerID.(uint), fh)
+	if err := mapServiceError(c, err); err != nil {
+		return
+	}
+	response.Created(c, "Attachment uploaded", att)
+}
+
+func (h *Handler) DownloadAttachment(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid task ID", nil)
+		return
+	}
+	attID, err := strconv.ParseUint(c.Param("attachmentId"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid attachment ID", nil)
+		return
+	}
+
+	att, err := h.service.DownloadAttachment(uint(attID))
+	if err != nil {
+		response.NotFound(c, "Attachment not found")
+		return
+	}
+	if att.TaskID != uint(id) {
+		response.NotFound(c, "Attachment not found")
+		return
+	}
+	c.FileAttachment(att.FilePath, att.OriginalName)
+}
+
+func (h *Handler) DeleteAttachment(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid task ID", nil)
+		return
+	}
+	attID, err := strconv.ParseUint(c.Param("attachmentId"), 10, 32)
+	if err != nil {
+		response.BadRequest(c, "Invalid attachment ID", nil)
+		return
+	}
+	callerID, _ := c.Get("user_id")
+	callerRole, _ := c.Get("role_slug")
+	if err := h.service.DeleteAttachment(uint(id), uint(attID), callerID.(uint), callerRole.(string)); err != nil {
+		mapServiceError(c, err) //nolint:errcheck
+		return
+	}
+	response.Success(c, "Attachment deleted", nil)
 }
 
 // mapServiceError maps service-layer errors to appropriate HTTP responses.

@@ -44,7 +44,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--dp-canvas)]">
-      <div className="w-full max-w-sm space-y-4 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-8">
+      <div className="w-full max-w-sm space-y-4 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-6 sm:p-8">
         {/* Logo */}
         <div className="flex flex-col items-center">
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--dp-primary)]">

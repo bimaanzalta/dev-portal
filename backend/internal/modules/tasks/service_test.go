@@ -64,12 +64,19 @@ func (r *stubRepo) FindByOwnerOrCreator(userID uint, _, _ string) ([]tasks.Devel
 	return list, nil
 }
 
+// Stub attachment methods — unused by existing tests but required by the interface.
+func (r *stubRepo) CreateAttachment(_ *tasks.TaskAttachment) error              { return nil }
+func (r *stubRepo) FindAttachmentsByTaskID(_ uint) ([]tasks.TaskAttachment, error) { return nil, nil }
+func (r *stubRepo) FindAttachmentByID(_ uint) (*tasks.TaskAttachment, error)    { return nil, errNotFound }
+func (r *stubRepo) SoftDeleteAttachment(_ uint) error                            { return nil }
+func (r *stubRepo) CountAttachmentsByTaskID(_ uint) (int64, error)               { return 0, nil }
+
 func ownerID(id uint) *uint { return &id }
 
 // --- tests ---
 
 func TestCreate_ValidRequest(t *testing.T) {
-	svc := tasks.NewService(newStubRepo())
+	svc := tasks.NewService(newStubRepo(), nil, 10)
 	req := &tasks.CreateTaskRequest{
 		Title:    "Fix login bug",
 		Priority: "p1",
@@ -87,7 +94,7 @@ func TestCreate_ValidRequest(t *testing.T) {
 }
 
 func TestCreate_InvalidPriority(t *testing.T) {
-	svc := tasks.NewService(newStubRepo())
+	svc := tasks.NewService(newStubRepo(), nil, 10)
 	req := &tasks.CreateTaskRequest{Title: "Bad priority", Priority: "urgent"}
 	_, err := svc.Create(req, 1)
 	if err == nil {
@@ -97,7 +104,7 @@ func TestCreate_InvalidPriority(t *testing.T) {
 
 func TestCreate_CompletedDateAutoSet(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 	req := &tasks.CreateTaskRequest{
 		Title:    "Already done",
 		Priority: "p2",
@@ -114,7 +121,7 @@ func TestCreate_CompletedDateAutoSet(t *testing.T) {
 
 func TestUpdateStatus_ManagerCanUpdateAnyTask(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	owID := uint(99) // some other user
 	task := &tasks.DeveloperTask{Title: "Task", Priority: "p1", Status: "todo", OwnerID: &owID, CreatedBy: 99}
@@ -131,7 +138,7 @@ func TestUpdateStatus_ManagerCanUpdateAnyTask(t *testing.T) {
 
 func TestUpdateStatus_DeveloperCanUpdateOwnTask(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	devID := uint(5)
 	task := &tasks.DeveloperTask{Title: "My task", Priority: "p2", Status: "todo", OwnerID: &devID, CreatedBy: 5}
@@ -148,7 +155,7 @@ func TestUpdateStatus_DeveloperCanUpdateOwnTask(t *testing.T) {
 
 func TestUpdateStatus_DeveloperCannotUpdateOthersTask(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	owID := uint(10)
 	task := &tasks.DeveloperTask{Title: "Someone else's task", Priority: "p2", Status: "todo", OwnerID: &owID, CreatedBy: 10}
@@ -162,7 +169,7 @@ func TestUpdateStatus_DeveloperCannotUpdateOthersTask(t *testing.T) {
 
 func TestUpdateStatus_CompletedDateAutoSet(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	devID := uint(3)
 	task := &tasks.DeveloperTask{Title: "Task", Priority: "p0", Status: "in_progress", OwnerID: &devID, CreatedBy: 3}
@@ -179,7 +186,7 @@ func TestUpdateStatus_CompletedDateAutoSet(t *testing.T) {
 
 func TestUpdateStatus_CompletedDateClearedOnReopen(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	now := time.Now()
 	devID := uint(3)
@@ -204,7 +211,7 @@ func TestUpdateStatus_CompletedDateClearedOnReopen(t *testing.T) {
 
 func TestUpdatePriority_DeveloperForbidden(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	task := &tasks.DeveloperTask{Title: "Task", Priority: "p2", Status: "todo", CreatedBy: 1}
 	repo.Create(task)
@@ -217,7 +224,7 @@ func TestUpdatePriority_DeveloperForbidden(t *testing.T) {
 
 func TestUpdateOwner_DeveloperForbidden(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	task := &tasks.DeveloperTask{Title: "Task", Priority: "p1", Status: "todo", CreatedBy: 1}
 	repo.Create(task)
@@ -231,7 +238,7 @@ func TestUpdateOwner_DeveloperForbidden(t *testing.T) {
 
 func TestDelete_ManagerCanDelete(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	task := &tasks.DeveloperTask{Title: "Delete me", Priority: "p3", Status: "todo", CreatedBy: 1}
 	repo.Create(task)
@@ -243,7 +250,7 @@ func TestDelete_ManagerCanDelete(t *testing.T) {
 
 func TestDelete_DeveloperForbidden(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	task := &tasks.DeveloperTask{Title: "Task", Priority: "p2", Status: "todo", CreatedBy: 1}
 	repo.Create(task)
@@ -255,7 +262,7 @@ func TestDelete_DeveloperForbidden(t *testing.T) {
 
 func TestGetAll_DeveloperSeesOwnTasks(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	devID := uint(5)
 	otherID := uint(9)
@@ -276,7 +283,7 @@ func TestGetAll_DeveloperSeesOwnTasks(t *testing.T) {
 
 func TestIsOverdue(t *testing.T) {
 	repo := newStubRepo()
-	svc := tasks.NewService(repo)
+	svc := tasks.NewService(repo, nil, 10)
 
 	past := time.Now().AddDate(0, 0, -1)
 	pastStr := past.Format("2006-01-02")

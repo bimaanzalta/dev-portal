@@ -1,7 +1,7 @@
 import type { PublicProject, PublicTicketResult } from "./types";
 import type { PublicTicketFormValues } from "./schemas";
 
-const BASE = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+const BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
 
 export async function getPublicProject(slug: string): Promise<PublicProject> {
   const res = await fetch(`${BASE}/public/projects/${slug}`, { cache: "no-store" });

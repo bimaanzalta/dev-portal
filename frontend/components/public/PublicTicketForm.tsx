@@ -78,7 +78,7 @@ export function PublicTicketForm({ project }: Props) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-6">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-4 sm:p-6">
         {/* Honeypot — hidden from real users */}
         <input type="text" {...register("website_url")} style={{ display: "none" }} tabIndex={-1} autoComplete="off" />
 
@@ -168,7 +168,7 @@ export function PublicTicketForm({ project }: Props) {
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-md bg-[var(--dp-primary)] px-6 py-2 text-sm font-medium text-white hover:bg-[var(--dp-primary-hover)] disabled:opacity-50"
+            className="w-full rounded-md bg-[var(--dp-primary)] px-6 py-2 text-sm font-medium text-white hover:bg-[var(--dp-primary-hover)] disabled:opacity-50 sm:w-auto"
           >
             {submitting ? "Submitting..." : "Submit Ticket"}
           </button>

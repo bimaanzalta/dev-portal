@@ -156,3 +156,31 @@ func (r *Repository) CountBlockedByOwner(ownerID uint) (int64, error) {
 		Count(&count).Error
 	return count, err
 }
+
+// --- Attachment methods ---
+
+func (r *Repository) CreateAttachment(a *TaskAttachment) error {
+	return r.db.Create(a).Error
+}
+
+func (r *Repository) FindAttachmentsByTaskID(taskID uint) ([]TaskAttachment, error) {
+	var list []TaskAttachment
+	err := r.db.Preload("Uploader").Where("task_id = ?", taskID).Order("created_at ASC").Find(&list).Error
+	return list, err
+}
+
+func (r *Repository) FindAttachmentByID(id uint) (*TaskAttachment, error) {
+	var a TaskAttachment
+	err := r.db.Preload("Uploader").First(&a, id).Error
+	return &a, err
+}
+
+func (r *Repository) SoftDeleteAttachment(id uint) error {
+	return r.db.Delete(&TaskAttachment{}, id).Error
+}
+
+func (r *Repository) CountAttachmentsByTaskID(taskID uint) (int64, error) {
+	var count int64
+	err := r.db.Model(&TaskAttachment{}).Where("task_id = ?", taskID).Count(&count).Error
+	return count, err
+}

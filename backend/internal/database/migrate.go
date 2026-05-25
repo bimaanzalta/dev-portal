@@ -17,7 +17,7 @@ import (
 func Migrate(db *gorm.DB) error {
 	logger.Log.Info("running database migrations")
 
-	return db.AutoMigrate(
+	if err := db.AutoMigrate(
 		&roles.Role{},
 		&users.User{},
 		&projects.Project{},
@@ -32,5 +32,23 @@ func Migrate(db *gorm.DB) error {
 		&discord.DiscordWebhook{},
 		&discord.DiscordNotification{},
 		&tasks.DeveloperTask{},
-	)
+		&tasks.TaskAttachment{},
+	); err != nil {
+		return err
+	}
+
+	// Ensure guest-submission columns are nullable. AutoMigrate does not
+	// reliably drop NOT NULL from existing columns, so we enforce it here.
+	nullableCols := []string{
+		"ALTER TABLE tickets MODIFY COLUMN created_by bigint unsigned NULL",
+		"ALTER TABLE ticket_activities MODIFY COLUMN user_id bigint unsigned NULL",
+		"ALTER TABLE ticket_attachments MODIFY COLUMN uploaded_by bigint unsigned NULL",
+	}
+	for _, sql := range nullableCols {
+		if err := db.Exec(sql).Error; err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

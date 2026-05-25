@@ -2,10 +2,12 @@ package tasks
 
 import (
 	"fmt"
+	"mime/multipart"
 	"time"
 
 	"github.com/dev-portal/backend/internal/pkg/constants"
 	apperrors "github.com/dev-portal/backend/internal/pkg/errors"
+	"github.com/dev-portal/backend/internal/pkg/storage"
 	"github.com/dev-portal/backend/internal/pkg/validator"
 )
 
@@ -17,14 +19,21 @@ type TaskRepo interface {
 	FindByID(id uint) (*DeveloperTask, error)
 	FindAll(ownerID *uint, projectID *uint, status, priority string) ([]DeveloperTask, error)
 	FindByOwnerOrCreator(userID uint, status, priority string) ([]DeveloperTask, error)
+	CreateAttachment(a *TaskAttachment) error
+	FindAttachmentsByTaskID(taskID uint) ([]TaskAttachment, error)
+	FindAttachmentByID(id uint) (*TaskAttachment, error)
+	SoftDeleteAttachment(id uint) error
+	CountAttachmentsByTaskID(taskID uint) (int64, error)
 }
 
 type Service struct {
-	repo TaskRepo
+	repo       TaskRepo
+	storageSvc *storage.Service
+	maxAttach  int
 }
 
-func NewService(repo TaskRepo) *Service {
-	return &Service{repo: repo}
+func NewService(repo TaskRepo, storageSvc *storage.Service, maxAttach int) *Service {
+	return &Service{repo: repo, storageSvc: storageSvc, maxAttach: maxAttach}
 }
 
 // isManager returns true for roles with full task management access.
@@ -32,6 +41,45 @@ func isManager(roleSlug string) bool {
 	return roleSlug == constants.RoleSuperAdmin ||
 		roleSlug == constants.RoleLeadDeveloper ||
 		roleSlug == constants.RoleProjectManager
+}
+
+func (s *Service) CreateWithFiles(req *CreateTaskRequest, createdBy uint, files []*multipart.FileHeader) (*TaskResponse, error) {
+	if len(files) > s.maxAttach {
+		return nil, fmt.Errorf("too many files: maximum %d attachments allowed", s.maxAttach)
+	}
+	for _, fh := range files {
+		if err := s.storageSvc.ValidateFile(fh); err != nil {
+			return nil, err
+		}
+	}
+
+	resp, err := s.Create(req, createdBy)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, fh := range files {
+		saved, err := s.storageSvc.Save(fh)
+		if err != nil {
+			continue
+		}
+		att := &TaskAttachment{
+			TaskID:       resp.ID,
+			UploadedBy:   createdBy,
+			OriginalName: saved.OriginalName,
+			FileName:     saved.StoredName,
+			FilePath:     saved.FilePath,
+			StorageDisk:  "local",
+			FileExt:      saved.FileExt,
+			MimeType:     saved.MimeType,
+			FileSize:     saved.FileSize,
+		}
+		if err := s.repo.CreateAttachment(att); err != nil {
+			s.storageSvc.Delete(saved.StoredName)
+		}
+	}
+
+	return resp, nil
 }
 
 func (s *Service) Create(req *CreateTaskRequest, createdBy uint) (*TaskResponse, error) {
@@ -279,6 +327,87 @@ func applyCompletedDate(task *DeveloperTask, oldStatus, newStatus string) {
 	} else if newStatus != constants.TaskStatusCompleted {
 		task.CompletedDate = nil
 	}
+}
+
+// --- Attachment operations ---
+
+func (s *Service) GetAttachments(taskID uint) ([]TaskAttachmentResponse, error) {
+	list, err := s.repo.FindAttachmentsByTaskID(taskID)
+	if err != nil {
+		return nil, err
+	}
+	return ToTaskAttachmentResponseList(list), nil
+}
+
+func (s *Service) UploadAttachment(taskID, uploaderID uint, fh *multipart.FileHeader) (*TaskAttachmentResponse, error) {
+	if _, err := s.repo.FindByID(taskID); err != nil {
+		return nil, apperrors.ErrNotFound
+	}
+
+	count, err := s.repo.CountAttachmentsByTaskID(taskID)
+	if err != nil {
+		return nil, err
+	}
+	if int(count) >= s.maxAttach {
+		return nil, fmt.Errorf("attachment limit reached: maximum %d files per task", s.maxAttach)
+	}
+
+	if err := s.storageSvc.ValidateFile(fh); err != nil {
+		return nil, err
+	}
+
+	saved, err := s.storageSvc.Save(fh)
+	if err != nil {
+		return nil, err
+	}
+
+	att := &TaskAttachment{
+		TaskID:       taskID,
+		UploadedBy:   uploaderID,
+		OriginalName: saved.OriginalName,
+		FileName:     saved.StoredName,
+		FilePath:     saved.FilePath,
+		StorageDisk:  "local",
+		FileExt:      saved.FileExt,
+		MimeType:     saved.MimeType,
+		FileSize:     saved.FileSize,
+	}
+	if err := s.repo.CreateAttachment(att); err != nil {
+		s.storageSvc.Delete(saved.StoredName)
+		return nil, err
+	}
+
+	att, _ = s.repo.FindAttachmentByID(att.ID)
+	resp := ToTaskAttachmentResponse(att)
+	return &resp, nil
+}
+
+func (s *Service) DownloadAttachment(attachmentID uint) (*TaskAttachment, error) {
+	att, err := s.repo.FindAttachmentByID(attachmentID)
+	if err != nil {
+		return nil, apperrors.ErrNotFound
+	}
+	return att, nil
+}
+
+func (s *Service) DeleteAttachment(taskID, attachmentID, userID uint, callerRole string) error {
+	att, err := s.repo.FindAttachmentByID(attachmentID)
+	if err != nil {
+		return apperrors.ErrNotFound
+	}
+	if att.TaskID != taskID {
+		return apperrors.ErrNotFound
+	}
+	if !isManager(callerRole) && att.UploadedBy != userID {
+		return apperrors.ErrForbidden
+	}
+
+	storedName := att.FileName
+	if err := s.repo.SoftDeleteAttachment(attachmentID); err != nil {
+		return err
+	}
+	_ = s.storageSvc.Delete(storedName)
+	return nil
 }
 
 // parseDate parses an optional "2006-01-02" date string into a *time.Time.

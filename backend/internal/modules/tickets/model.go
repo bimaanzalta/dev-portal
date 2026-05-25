@@ -19,7 +19,7 @@ type Ticket struct {
 	Status            string           `gorm:"size:20;not null;default:new;index" json:"status"`
 	Priority          string           `gorm:"size:20;not null;default:medium;index" json:"priority"`
 	Source            string           `gorm:"size:20;not null;default:internal;index" json:"source"`
-	CreatedBy         uint             `gorm:"index" json:"created_by"`
+	CreatedBy         *uint            `gorm:"index" json:"created_by"`
 	Creator           users.User       `gorm:"foreignKey:CreatedBy" json:"creator,omitempty"`
 	ReporterID        *uint            `gorm:"index" json:"reporter_id"`
 	Reporter          *users.User      `gorm:"foreignKey:ReporterID" json:"reporter,omitempty"`
@@ -61,7 +61,7 @@ type TicketAssignee struct {
 type TicketAttachment struct {
 	ID           uint           `gorm:"primaryKey" json:"id"`
 	TicketID     uint           `gorm:"index;not null" json:"ticket_id"`
-	UploadedBy   uint           `json:"uploaded_by"`
+	UploadedBy   *uint          `json:"uploaded_by"`
 	Uploader     users.User     `gorm:"foreignKey:UploadedBy" json:"uploader,omitempty"`
 	OriginalName string         `gorm:"size:255;not null" json:"original_name"`
 	FileName     string         `gorm:"size:255;not null" json:"file_name"` // stored name on disk

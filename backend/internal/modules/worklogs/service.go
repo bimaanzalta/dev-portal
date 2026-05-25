@@ -37,7 +37,7 @@ func (s *Service) Create(ticketID, developerID uint, req *CreateWorklogRequest) 
 	// Log activity
 	s.activityRepo.Create(&activity.TicketActivity{
 		TicketID:  ticketID,
-		UserID:    developerID,
+		UserID:    &developerID,
 		Action:    constants.ActionWorklogAdded,
 		CreatedAt: time.Now(),
 	})

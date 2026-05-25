@@ -81,7 +81,7 @@ export default function TaskDetailPage({ params }: { params: Promise<{ id: strin
 
       {isEditMode ? (
         <div className="max-w-2xl">
-          <div className="rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-6">
+          <div className="rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-4 sm:p-6">
             <TaskForm
               defaultValues={{
                 title: task.title,

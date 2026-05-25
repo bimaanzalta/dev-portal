@@ -9,7 +9,7 @@ import (
 type TicketActivity struct {
 	ID        uint       `gorm:"primaryKey" json:"id"`
 	TicketID  uint       `gorm:"index;not null" json:"ticket_id"`
-	UserID    uint       `gorm:"index;not null" json:"user_id"`
+	UserID    *uint      `gorm:"index" json:"user_id"`
 	User      users.User `gorm:"foreignKey:UserID" json:"user,omitempty"`
 	Action    string     `gorm:"size:50;not null" json:"action"`
 	Field     *string    `gorm:"size:50" json:"field"`

@@ -128,7 +128,7 @@ func (s *Service) SubmitTicket(
 		Status:                    constants.TicketStatusNew,
 		Priority:                  constants.PriorityMedium,
 		Source:                    constants.TicketSourcePublic,
-		CreatedBy:                 0,
+		CreatedBy:                 nil,
 		GuestName:                 &req.ReporterName,
 		GuestEmail:                &req.ReporterEmail,
 		GuestPhone:                &phone,
@@ -142,7 +142,7 @@ func (s *Service) SubmitTicket(
 
 	s.activityRepo.Create(&activity.TicketActivity{
 		TicketID:  ticket.ID,
-		UserID:    0,
+		UserID:    nil,
 		Action:    constants.ActionCreated,
 		CreatedAt: time.Now(),
 	})
@@ -177,7 +177,7 @@ func (s *Service) saveAttachments(ticketID uint, files []*multipart.FileHeader) 
 		}
 		att := &tickets.TicketAttachment{
 			TicketID:     ticketID,
-			UploadedBy:   0,
+			UploadedBy:   nil,
 			OriginalName: saved.OriginalName,
 			FileName:     saved.StoredName,
 			FilePath:     saved.FilePath,
@@ -194,7 +194,7 @@ func (s *Service) saveAttachments(ticketID uint, files []*multipart.FileHeader) 
 		fieldName := saved.OriginalName
 		s.activityRepo.Create(&activity.TicketActivity{
 			TicketID:  ticketID,
-			UserID:    0,
+			UserID:    nil,
 			Action:    constants.ActionAttachmentAdded,
 			Field:     &fieldName,
 			CreatedAt: time.Now(),

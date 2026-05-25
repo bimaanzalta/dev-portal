@@ -44,6 +44,18 @@ export interface TaskSummary {
   }>;
 }
 
+export interface TaskAttachment {
+  id: number;
+  task_id: number;
+  original_name: string;
+  file_ext: string;
+  mime_type: string;
+  file_size: number;
+  uploader_id: number;
+  uploader_name: string;
+  created_at: string;
+}
+
 export interface MyTaskSummary {
   open_tasks: number;
   overdue_tasks: number;

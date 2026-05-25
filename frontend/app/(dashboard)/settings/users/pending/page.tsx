@@ -34,7 +34,6 @@ export default function PendingUsersPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["pending-users"] }),
   });
 
-  // Hardcoded role options matching seed data
   const roles = [
     { id: 2, name: "Lead Developer" },
     { id: 3, name: "Project Manager" },
@@ -47,37 +46,60 @@ export default function PendingUsersPage() {
     <div>
       <PageHeader title="Pending Approvals" description="Review and approve new user registrations" />
       {!users?.length ? (
-        <EmptyState title="No pending users" description="All users have been reviewed" icon={<UserCheck className="h-8 w-8" />} />
+        <EmptyState
+          title="No pending users"
+          description="All users have been reviewed"
+          icon={<UserCheck className="h-8 w-8" />}
+        />
       ) : (
         <div className="space-y-3">
           {users.map((u) => (
-            <div key={u.id} className="flex items-center justify-between rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] px-4 py-3">
+            <div
+              key={u.id}
+              className="flex flex-col gap-3 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              {/* User info */}
               <div className="flex items-center gap-3">
-                {u.avatar_url ? <img src={u.avatar_url} alt="" className="h-8 w-8 rounded-full" /> : <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--dp-surface-3)] text-xs text-[var(--dp-ink-subtle)]">{u.name[0]}</div>}
-                <div>
+                {u.avatar_url ? (
+                  <img src={u.avatar_url} alt="" className="h-8 w-8 shrink-0 rounded-full" />
+                ) : (
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--dp-surface-3)] text-xs text-[var(--dp-ink-subtle)]">
+                    {u.name[0]}
+                  </div>
+                )}
+                <div className="min-w-0">
                   <p className="text-sm font-medium text-[var(--dp-ink)]">{u.name}</p>
-                  <p className="text-xs text-[var(--dp-ink-subtle)]">{u.email}{u.github_username ? ` · @${u.github_username}` : ""}</p>
+                  <p className="truncate text-xs text-[var(--dp-ink-subtle)]">
+                    {u.email}{u.github_username ? ` · @${u.github_username}` : ""}
+                  </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+
+              {/* Actions */}
+              <div className="flex flex-wrap items-center gap-2">
                 <select
                   value={selectedRole[u.id] || ""}
                   onChange={(e) => setSelectedRole((prev) => ({ ...prev, [u.id]: e.target.value }))}
-                  className="rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-2 py-1 text-xs text-[var(--dp-ink-muted)]"
+                  className="flex-1 rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-2 py-1.5 text-xs text-[var(--dp-ink-muted)] sm:flex-none"
                 >
                   <option value="">Select role</option>
-                  {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>{r.name}</option>
+                  ))}
                 </select>
                 <button
-                  onClick={() => selectedRole[u.id] && approveMutation.mutate({ userId: u.id, roleId: Number(selectedRole[u.id]) })}
+                  onClick={() =>
+                    selectedRole[u.id] &&
+                    approveMutation.mutate({ userId: u.id, roleId: Number(selectedRole[u.id]) })
+                  }
                   disabled={!selectedRole[u.id]}
-                  className="rounded-md bg-green-600 px-3 py-1 text-xs font-medium text-white hover:bg-green-500 disabled:opacity-40"
+                  className="rounded-md bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-500 disabled:opacity-40"
                 >
                   Approve
                 </button>
                 <button
                   onClick={() => rejectMutation.mutate(u.id)}
-                  className="rounded-md bg-red-600/20 px-3 py-1 text-xs font-medium text-red-400 hover:bg-red-600/30"
+                  className="rounded-md bg-red-600/20 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-600/30"
                 >
                   Reject
                 </button>

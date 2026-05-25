@@ -130,20 +130,20 @@ export default function ClientCreateTicketPage() {
 
         {error && <p className="text-sm text-red-400">{error}</p>}
 
-        <div className="flex gap-3">
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-md bg-[var(--dp-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--dp-primary-hover)] disabled:opacity-50"
-          >
-            {loading ? "Submitting…" : "Submit Ticket"}
-          </button>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <button
             type="button"
             onClick={() => router.back()}
-            className="rounded-md border border-[var(--dp-hairline)] px-4 py-2 text-sm font-medium text-[var(--dp-ink)] hover:bg-[var(--dp-surface-2)]"
+            className="w-full rounded-md border border-[var(--dp-hairline)] px-4 py-2 text-sm font-medium text-[var(--dp-ink)] hover:bg-[var(--dp-surface-2)] sm:w-auto"
           >
             Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-md bg-[var(--dp-primary)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--dp-primary-hover)] disabled:opacity-50 sm:w-auto"
+          >
+            {loading ? "Submitting…" : "Submit Ticket"}
           </button>
         </div>
       </form>

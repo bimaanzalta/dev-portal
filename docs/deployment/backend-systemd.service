@@ -1,18 +1,39 @@
 [Unit]
 Description=Dev Portal Backend API
+Documentation=https://github.com/your-org/dev-portal
 After=network.target mysql.service
+Requires=mysql.service
 
 [Service]
 Type=simple
 User=www-data
 Group=www-data
 WorkingDirectory=/opt/dev-portal/backend
+
+# Binary path
 ExecStart=/opt/dev-portal/backend/dev-portal-api
+
+# Environment
 EnvironmentFile=/opt/dev-portal/backend/.env
+
+# Restart policy
 Restart=on-failure
 RestartSec=5
+StartLimitInterval=60
+StartLimitBurst=3
+
+# Logging
 StandardOutput=journal
 StandardError=journal
+SyslogIdentifier=dev-portal-api
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+# Resource limits
+LimitNOFILE=65535
 
 [Install]
 WantedBy=multi-user.target
