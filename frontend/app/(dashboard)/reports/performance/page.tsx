@@ -34,7 +34,7 @@ export default function PerformancePage() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[var(--dp-ink-subtle)]">Completed</span>
-                <span className="font-medium text-green-400">{d.completed_tickets}</span>
+                <span className="font-medium text-dp-success">{d.completed_tickets}</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[var(--dp-ink-subtle)]">Active</span>
@@ -42,11 +42,11 @@ export default function PerformancePage() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[var(--dp-ink-subtle)]">Blocked</span>
-                <span className="font-medium text-red-400">{d.blocked_tickets}</span>
+                <span className="font-medium text-dp-error">{d.blocked_tickets}</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[var(--dp-ink-subtle)]">Overdue</span>
-                <span className="font-medium text-orange-400">{d.overdue_tickets}</span>
+                <span className="font-medium text-dp-warning">{d.overdue_tickets}</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[var(--dp-ink-subtle)]">Work Time</span>
@@ -82,10 +82,10 @@ export default function PerformancePage() {
                 <tr key={d.developer_id} className="bg-[var(--dp-surface-1)]">
                   <td className="px-4 py-3 font-medium text-[var(--dp-ink)]">{d.name}</td>
                   <td className="px-4 py-3 text-center text-[var(--dp-ink-muted)]">{d.assigned_tickets}</td>
-                  <td className="px-4 py-3 text-center text-green-400">{d.completed_tickets}</td>
+                  <td className="px-4 py-3 text-center text-dp-success">{d.completed_tickets}</td>
                   <td className="px-4 py-3 text-center text-[var(--dp-ink-muted)]">{d.active_tickets}</td>
-                  <td className="px-4 py-3 text-center text-red-400">{d.blocked_tickets}</td>
-                  <td className="px-4 py-3 text-center text-orange-400">{d.overdue_tickets}</td>
+                  <td className="px-4 py-3 text-center text-dp-error">{d.blocked_tickets}</td>
+                  <td className="px-4 py-3 text-center text-dp-warning">{d.overdue_tickets}</td>
                   <td className="px-4 py-3 text-center font-mono text-xs text-[var(--dp-ink-muted)]">{formatMinutes(d.total_work_minutes)}</td>
                   <td className="px-4 py-3 text-center text-[var(--dp-ink-subtle)]">{d.reopened_count}</td>
                 </tr>

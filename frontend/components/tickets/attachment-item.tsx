@@ -66,7 +66,7 @@ export function AttachmentItem({ attachment, canDelete, onDeleted }: Props) {
         {canDelete && (
           <button
             onClick={handleDelete}
-            className="rounded p-1 text-[var(--dp-ink-tertiary)] hover:bg-[var(--dp-surface-1)] hover:text-red-400"
+            className="rounded p-1 text-[var(--dp-ink-tertiary)] hover:bg-[var(--dp-surface-1)] hover:text-dp-error"
             title="Delete"
           >
             <Trash2 className="h-3.5 w-3.5" />

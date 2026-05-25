@@ -122,7 +122,7 @@ export function TaskAttachmentPanel({ taskId, canDelete, currentUserId }: Props)
       {uploadErrors.length > 0 && (
         <ul className="mb-3 space-y-1">
           {uploadErrors.map((msg, i) => (
-            <li key={i} className="text-xs text-red-400">{msg}</li>
+            <li key={i} className="text-xs text-dp-error">{msg}</li>
           ))}
         </ul>
       )}
@@ -158,7 +158,7 @@ export function TaskAttachmentPanel({ taskId, canDelete, currentUserId }: Props)
                     type="button"
                     onClick={() => handleDelete(a.id)}
                     disabled={deletingId === a.id}
-                    className="shrink-0 text-xs text-[var(--dp-ink-subtle)] hover:text-red-400 disabled:opacity-50"
+                    className="shrink-0 text-xs text-[var(--dp-ink-subtle)] hover:text-dp-error disabled:opacity-50"
                   >
                     {deletingId === a.id ? "…" : "Delete"}
                   </button>

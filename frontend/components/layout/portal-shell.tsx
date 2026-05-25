@@ -7,8 +7,6 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
 import { LayoutDashboard, FolderKanban, Ticket, PlusCircle, LogOut, Menu } from "lucide-react";
 
-// TODO: Replace this placeholder layout with final design from DESIGN.md
-
 interface NavItem {
   label: string;
   href: string;
@@ -18,7 +16,7 @@ interface NavItem {
 interface SidebarContentProps {
   nav: NavItem[];
   portalType: string;
-  userName?: string;
+  user?: { name: string; role_name?: string; avatar_url?: string } | null;
   onLogout: () => void;
   pathname: string;
   base: string;
@@ -28,23 +26,34 @@ interface SidebarContentProps {
 function PortalSidebarContent({
   nav,
   portalType,
-  userName,
+  user,
   onLogout,
   pathname,
-  base,
   onNavClick,
+  base,
 }: SidebarContentProps) {
+  const initials = user?.name
+    ? user.name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()
+    : "?";
+
   return (
-    <div className="flex h-full w-60 flex-col border-r border-[var(--dp-hairline)] bg-[var(--dp-surface-1)]">
-      <div className="flex h-14 items-center border-b border-[var(--dp-hairline)] px-4">
-        <Link href={`${base}/dashboard`} className="flex items-center gap-2" onClick={onNavClick}>
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--dp-primary)]">
-            <span className="text-xs font-bold text-white">DP</span>
+    <div className="flex h-full w-60 flex-col border-r border-dp-sidebar-border bg-dp-sidebar-bg">
+      {/* Brand header */}
+      <div className="flex h-14 items-center border-b border-dp-sidebar-border px-4">
+        <Link href={`${base}/dashboard`} className="flex items-center gap-3" onClick={onNavClick}>
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-dp-primary">
+            <span className="text-[11px] font-bold text-white">DP</span>
           </div>
-          <span className="text-sm font-semibold text-[var(--dp-ink)]">Dev Portal</span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold leading-tight text-white">Dev Portal</p>
+            <p className="truncate text-[10px] font-medium uppercase tracking-widest text-dp-sidebar-muted/60 capitalize">
+              {portalType}
+            </p>
+          </div>
         </Link>
       </div>
 
+      {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-2 py-3">
         <div className="space-y-0.5">
           {nav.map((item) => {
@@ -56,32 +65,52 @@ function PortalSidebarContent({
                 href={item.href}
                 onClick={onNavClick}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors",
+                  "group relative flex items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[13px] font-medium transition-colors duration-150",
                   isActive
-                    ? "bg-[var(--dp-surface-2)] text-[var(--dp-ink)]"
-                    : "text-[var(--dp-ink-subtle)] hover:bg-[var(--dp-surface-2)] hover:text-[var(--dp-ink)]"
+                    ? "bg-white/10 text-white"
+                    : "text-dp-sidebar-muted hover:bg-white/[0.06] hover:text-white"
                 )}
               >
-                <item.icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                {isActive && (
+                  <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r-full bg-dp-primary" />
+                )}
+                <item.icon
+                  className={cn(
+                    "h-[15px] w-[15px] shrink-0 transition-opacity",
+                    isActive ? "opacity-100" : "opacity-60 group-hover:opacity-90"
+                  )}
+                />
+                <span className="leading-snug">{item.label}</span>
               </Link>
             );
           })}
         </div>
       </nav>
 
-      <div className="border-t border-[var(--dp-hairline)] p-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-[var(--dp-ink)]">{userName}</p>
-            <p className="truncate text-xs capitalize text-[var(--dp-ink-subtle)]">{portalType}</p>
+      {/* User section */}
+      <div className="shrink-0 border-t border-dp-sidebar-border">
+        <div className="flex items-center gap-2.5 px-3 py-3">
+          {user?.avatar_url ? (
+            <img
+              src={user.avatar_url}
+              alt={user.name}
+              className="h-7 w-7 shrink-0 rounded-full ring-1 ring-white/10"
+            />
+          ) : (
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-dp-primary/80 text-[10px] font-bold text-white">
+              {initials}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12px] font-semibold leading-tight text-white">{user?.name}</p>
+            <p className="truncate text-[10px] capitalize text-dp-sidebar-muted/60">{portalType}</p>
           </div>
           <button
             onClick={onLogout}
             title="Sign out"
-            className="shrink-0 rounded-md p-1.5 text-[var(--dp-ink-subtle)] hover:bg-[var(--dp-surface-2)] hover:text-[var(--dp-ink)]"
+            className="shrink-0 rounded-md p-1.5 text-dp-sidebar-muted/50 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>
@@ -91,7 +120,6 @@ function PortalSidebarContent({
 
 interface PortalShellProps {
   children: React.ReactNode;
-  /** "client" or "reporter" */
   portalType: "client" | "reporter";
 }
 
@@ -119,29 +147,29 @@ export function PortalShell({ children, portalType }: PortalShellProps) {
   const sidebarProps: SidebarContentProps = {
     nav,
     portalType,
-    userName: user?.name,
+    user,
     onLogout: logout,
     pathname,
     base,
   };
 
   return (
-    <div className="min-h-screen bg-[var(--dp-canvas)]">
-      {/* Desktop persistent sidebar */}
+    <div className="min-h-screen bg-dp-canvas">
+      {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden lg:block">
         <PortalSidebarContent {...sidebarProps} />
       </aside>
 
-      {/* Mobile/tablet overlay */}
+      {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-dp-sidebar-bg/60 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Mobile/tablet sidebar drawer */}
+      {/* Mobile sidebar drawer */}
       <div
         className={cn(
           "fixed inset-y-0 left-0 z-50 transition-transform duration-200 ease-in-out lg:hidden",
@@ -158,19 +186,19 @@ export function PortalShell({ children, portalType }: PortalShellProps) {
       {/* Main content */}
       <div className="lg:ml-60">
         {/* Mobile topbar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center border-b border-[var(--dp-hairline)] bg-[var(--dp-surface-1)]/80 px-4 backdrop-blur-sm lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-dp-hairline bg-dp-canvas px-4 lg:hidden">
           <button
             onClick={() => setSidebarOpen((v) => !v)}
-            className="rounded-md p-2 text-[var(--dp-ink-subtle)] hover:bg-[var(--dp-surface-2)] hover:text-[var(--dp-ink)] transition-colors"
+            className="rounded-md p-1.5 text-dp-ink-subtle transition-colors hover:bg-dp-surface-1 hover:text-dp-ink"
             aria-label="Toggle navigation"
           >
             <Menu className="h-5 w-5" />
           </button>
-          <div className="ml-3 flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[var(--dp-primary)]">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-dp-primary">
               <span className="text-[10px] font-bold text-white">DP</span>
             </div>
-            <span className="text-sm font-semibold text-[var(--dp-ink)]">Dev Portal</span>
+            <span className="text-sm font-semibold text-dp-ink">Dev Portal</span>
           </div>
         </header>
 

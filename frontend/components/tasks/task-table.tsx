@@ -52,7 +52,7 @@ export function TaskTable({ tasks, userRole, isLoading, onDeleted }: Props) {
                 <div className="flex items-start gap-1.5 mb-2">
                   {task.is_overdue && (
                     <span title="Overdue" className="mt-0.5 shrink-0">
-                      <AlertCircle className="h-3.5 w-3.5 text-red-400" />
+                      <AlertCircle className="h-3.5 w-3.5 text-dp-error" />
                     </span>
                   )}
                   <Link
@@ -85,7 +85,7 @@ export function TaskTable({ tasks, userRole, isLoading, onDeleted }: Props) {
               {task.end_date && (
                 <div>
                   <span className="text-[var(--dp-ink-tertiary)]">Due: </span>
-                  <span className={task.is_overdue ? "text-red-400 font-medium" : ""}>
+                  <span className={task.is_overdue ? "text-dp-error font-medium" : ""}>
                     {formatDate(task.end_date)}
                   </span>
                 </div>
@@ -117,7 +117,7 @@ export function TaskTable({ tasks, userRole, isLoading, onDeleted }: Props) {
                   <div className="flex items-center gap-1.5">
                     {task.is_overdue && (
                       <span title="Overdue">
-                        <AlertCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />
+                        <AlertCircle className="h-3.5 w-3.5 shrink-0 text-dp-error" />
                       </span>
                     )}
                     <Link
@@ -144,7 +144,7 @@ export function TaskTable({ tasks, userRole, isLoading, onDeleted }: Props) {
                   {formatDate(task.start_date)}
                 </td>
                 <td className="px-3 py-2.5 font-mono text-xs text-[var(--dp-ink-muted)]">
-                  <span className={task.is_overdue ? "text-red-400 font-medium" : ""}>
+                  <span className={task.is_overdue ? "text-dp-error font-medium" : ""}>
                     {formatDate(task.end_date)}
                   </span>
                 </td>

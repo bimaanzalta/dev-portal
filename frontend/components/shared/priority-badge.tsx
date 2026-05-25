@@ -1,12 +1,11 @@
 import { cn } from "@/lib/utils";
 import { TICKET_PRIORITY_LABELS, type TicketPriority } from "@/lib/constants";
 
-// TODO: Replace this placeholder style with final design from DESIGN.md
-const priorityColors: Record<TicketPriority, string> = {
-  low: "bg-gray-500/10 text-gray-400",
-  medium: "bg-blue-500/10 text-blue-400",
-  high: "bg-orange-500/10 text-orange-400",
-  urgent: "bg-red-500/10 text-red-400",
+const priorityStyles: Record<TicketPriority, string> = {
+  low:    "bg-dp-tint-gray text-dp-ink-muted",
+  medium: "bg-dp-tint-sky text-dp-link-blue",
+  high:   "bg-dp-tint-peach text-dp-brand-orange-deep",
+  urgent: "bg-dp-tint-rose text-dp-error",
 };
 
 interface PriorityBadgeProps {
@@ -18,8 +17,8 @@ export function PriorityBadge({ priority, className }: PriorityBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-        priorityColors[priority],
+        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        priorityStyles[priority],
         className
       )}
     >

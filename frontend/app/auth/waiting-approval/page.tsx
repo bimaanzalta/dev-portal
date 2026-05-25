@@ -32,8 +32,8 @@ export default function WaitingApprovalPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--dp-canvas)]">
         <div className="max-w-sm text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-500/10">
-            <CheckCircle className="h-7 w-7 text-green-500" />
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-dp-tint-mint">
+            <CheckCircle className="h-7 w-7 text-dp-brand-green" />
           </div>
           <h1 className="text-lg font-semibold text-[var(--dp-ink)]">Account Approved!</h1>
           <p className="mt-2 text-sm text-[var(--dp-ink-subtle)]">

@@ -4,57 +4,96 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Dev Portal: Linear-inspired dark-first design system */
+/* Dev Portal — Notion-inspired design system (DESIGN.md) */
 :root {
-  /* Design tokens from DESIGN.md */
-  --dp-primary: #5e6ad2;
-  --dp-primary-hover: #828fff;
-  --dp-primary-focus: #5e69d1;
+  /* ── Primary / Brand purple ── */
+  --dp-primary: #5645d4;
+  --dp-primary-hover: #4534b3;
+  --dp-primary-focus: #3a2a99;
   --dp-on-primary: #ffffff;
-  --dp-ink: #f7f8f8;
-  --dp-ink-muted: #d0d6e0;
-  --dp-ink-subtle: #8a8f98;
-  --dp-ink-tertiary: #62666d;
-  --dp-canvas: #010102;
-  --dp-surface-1: #0f1011;
-  --dp-surface-2: #141516;
-  --dp-surface-3: #18191a;
-  --dp-surface-4: #191a1b;
-  --dp-hairline: #23252a;
-  --dp-hairline-strong: #34343a;
-  --dp-hairline-tertiary: #3e3e44;
-  --dp-success: #27a644;
-  --dp-warning: #f59e0b;
-  --dp-error: #ef4444;
 
-  /* Map to shadcn variables - dark mode is default */
+  /* ── Sidebar (brand-navy dark panel) ── */
+  --dp-sidebar-bg: #0a1530;
+  --dp-sidebar-bg-mid: #1a2a52;
+  --dp-sidebar-border: #1a2a52;
+  --dp-sidebar-text: #ffffff;
+  --dp-sidebar-muted: #a4a097;
+  --dp-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --dp-sidebar-active: rgba(255, 255, 255, 0.10);
+
+  /* ── Main surface (light) ── */
+  --dp-canvas: #ffffff;
+  --dp-surface-1: #f6f5f4;
+  --dp-surface-2: #fafaf9;
+  --dp-surface-3: #f0eeec;
+
+  /* ── Borders ── */
+  --dp-hairline: #e5e3df;
+  --dp-hairline-soft: #ede9e4;
+  --dp-hairline-strong: #c8c4be;
+
+  /* ── Text scale ── */
+  --dp-ink-deep: #000000;
+  --dp-ink: #1a1a1a;
+  --dp-charcoal: #37352f;
+  --dp-ink-muted: #5d5b54;
+  --dp-ink-subtle: #787671;
+  --dp-ink-tertiary: #a4a097;
+  --dp-muted: #bbb8b1;
+
+  /* ── Card tints (pastel) ── */
+  --dp-tint-peach: #ffe8d4;
+  --dp-tint-rose: #fde0ec;
+  --dp-tint-mint: #d9f3e1;
+  --dp-tint-lavender: #e6e0f5;
+  --dp-tint-sky: #dcecfa;
+  --dp-tint-yellow: #fef7d6;
+  --dp-tint-yellow-bold: #f9e79f;
+  --dp-tint-cream: #f8f5e8;
+  --dp-tint-gray: #f0eeec;
+
+  /* ── Brand accent colors ── */
+  --dp-brand-purple: #7b3ff2;
+  --dp-brand-purple-800: #391c57;
+  --dp-brand-orange: #dd5b00;
+  --dp-brand-orange-deep: #793400;
+  --dp-brand-green: #1aae39;
+  --dp-brand-pink: #ff64c8;
+  --dp-link-blue: #0075de;
+
+  /* ── Semantic ── */
+  --dp-success: #1aae39;
+  --dp-warning: #dd5b00;
+  --dp-error: #e03131;
+
+  /* ── shadcn/ui variable bindings ── */
   --background: var(--dp-canvas);
   --foreground: var(--dp-ink);
-  --card: var(--dp-surface-1);
+  --card: var(--dp-canvas);
   --card-foreground: var(--dp-ink);
-  --popover: var(--dp-surface-2);
+  --popover: var(--dp-canvas);
   --popover-foreground: var(--dp-ink);
   --primary: var(--dp-primary);
   --primary-foreground: var(--dp-on-primary);
-  --secondary: var(--dp-surface-2);
+  --secondary: var(--dp-surface-1);
   --secondary-foreground: var(--dp-ink);
-  --muted: var(--dp-surface-2);
+  --muted: var(--dp-surface-1);
   --muted-foreground: var(--dp-ink-subtle);
-  --accent: var(--dp-surface-3);
+  --accent: var(--dp-surface-1);
   --accent-foreground: var(--dp-ink);
   --destructive: var(--dp-error);
   --border: var(--dp-hairline);
   --input: var(--dp-hairline-strong);
   --ring: var(--dp-primary);
-  --radius: 0.5rem;
+  --radius: 0.5rem; /* 8px = rounded.md from DESIGN.md */
 
-  --sidebar: var(--dp-surface-1);
-  --sidebar-foreground: var(--dp-ink);
+  --sidebar: var(--dp-sidebar-bg);
+  --sidebar-foreground: var(--dp-sidebar-text);
   --sidebar-primary: var(--dp-primary);
   --sidebar-primary-foreground: var(--dp-on-primary);
-  --sidebar-accent: var(--dp-surface-2);
-  --sidebar-accent-foreground: var(--dp-ink);
-  --sidebar-border: var(--dp-hairline);
+  --sidebar-accent: var(--dp-sidebar-active);
+  --sidebar-accent-foreground: var(--dp-sidebar-text);
+  --sidebar-border: var(--dp-sidebar-border);
   --sidebar-ring: var(--dp-primary);
 
   --chart-1: var(--dp-primary);
@@ -97,30 +136,62 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Custom design tokens for Tailwind */
+  /* dp-* Tailwind utilities */
   --color-dp-primary: var(--dp-primary);
   --color-dp-primary-hover: var(--dp-primary-hover);
+  --color-dp-canvas: var(--dp-canvas);
   --color-dp-surface-1: var(--dp-surface-1);
   --color-dp-surface-2: var(--dp-surface-2);
   --color-dp-surface-3: var(--dp-surface-3);
   --color-dp-hairline: var(--dp-hairline);
+  --color-dp-hairline-soft: var(--dp-hairline-soft);
   --color-dp-hairline-strong: var(--dp-hairline-strong);
   --color-dp-ink: var(--dp-ink);
+  --color-dp-ink-deep: var(--dp-ink-deep);
+  --color-dp-charcoal: var(--dp-charcoal);
   --color-dp-ink-muted: var(--dp-ink-muted);
   --color-dp-ink-subtle: var(--dp-ink-subtle);
   --color-dp-ink-tertiary: var(--dp-ink-tertiary);
+  --color-dp-muted: var(--dp-muted);
   --color-dp-success: var(--dp-success);
   --color-dp-warning: var(--dp-warning);
   --color-dp-error: var(--dp-error);
+  /* sidebar tokens */
+  --color-dp-sidebar-bg: var(--dp-sidebar-bg);
+  --color-dp-sidebar-bg-mid: var(--dp-sidebar-bg-mid);
+  --color-dp-sidebar-border: var(--dp-sidebar-border);
+  --color-dp-sidebar-text: var(--dp-sidebar-text);
+  --color-dp-sidebar-muted: var(--dp-sidebar-muted);
+  /* card tints */
+  --color-dp-tint-peach: var(--dp-tint-peach);
+  --color-dp-tint-rose: var(--dp-tint-rose);
+  --color-dp-tint-mint: var(--dp-tint-mint);
+  --color-dp-tint-lavender: var(--dp-tint-lavender);
+  --color-dp-tint-sky: var(--dp-tint-sky);
+  --color-dp-tint-yellow: var(--dp-tint-yellow);
+  --color-dp-tint-yellow-bold: var(--dp-tint-yellow-bold);
+  --color-dp-tint-cream: var(--dp-tint-cream);
+  --color-dp-tint-gray: var(--dp-tint-gray);
+  /* brand accents */
+  --color-dp-brand-purple: var(--dp-brand-purple);
+  --color-dp-brand-purple-800: var(--dp-brand-purple-800);
+  --color-dp-brand-orange: var(--dp-brand-orange);
+  --color-dp-brand-orange-deep: var(--dp-brand-orange-deep);
+  --color-dp-brand-green: var(--dp-brand-green);
+  --color-dp-brand-pink: var(--dp-brand-pink);
+  --color-dp-link-blue: var(--dp-link-blue);
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter), Inter, -apple-system, system-ui, "Segoe UI", Helvetica, sans-serif;
   --font-mono: var(--font-geist-mono);
 
-  --radius-sm: calc(var(--radius) * 0.75);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) * 1.5);
-  --radius-xl: calc(var(--radius) * 2);
-  --radius-2xl: calc(var(--radius) * 3);
+  /* Border-radius scale from DESIGN.md */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;   /* buttons, inputs */
+  --radius-lg: 12px;  /* cards */
+  --radius-xl: 16px;
+  --radius-xxl: 20px;
+  --radius-xxxl: 24px;
 }
 
 @layer base {
@@ -129,25 +200,28 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-sans, Inter, -apple-system, system-ui, sans-serif);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   html {
     @apply font-sans;
   }
+
+  /* Typography scale from DESIGN.md */
+  h1 { @apply text-2xl font-semibold tracking-tight text-dp-ink; }
+  h2 { @apply text-xl font-semibold tracking-tight text-dp-ink; }
+  h3 { @apply text-base font-semibold text-dp-ink; }
+  h4 { @apply text-sm font-semibold text-dp-ink; }
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background: var(--dp-hairline-strong);
   border-radius: 3px;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: var(--dp-hairline-tertiary);
-}
+::-webkit-scrollbar-thumb:hover { background: var(--dp-ink-muted); }

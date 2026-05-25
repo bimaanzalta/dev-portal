@@ -31,7 +31,7 @@ export function SelectedFileList({ files, onRemove }: Props) {
           <button
             type="button"
             onClick={() => onRemove(i)}
-            className="ml-2 shrink-0 text-[var(--dp-ink-tertiary)] hover:text-red-400"
+            className="ml-2 shrink-0 text-[var(--dp-ink-tertiary)] hover:text-dp-error"
             aria-label={`Remove ${f.name}`}
           >
             <X className="h-3.5 w-3.5" />

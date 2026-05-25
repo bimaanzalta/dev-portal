@@ -142,7 +142,7 @@ export default function ReporterCreateTicketPage() {
           <SelectedFileList files={files} onRemove={(i) => setFiles((f) => f.filter((_, idx) => idx !== i))} />
         </div>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-dp-error">{error}</p>}
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <button

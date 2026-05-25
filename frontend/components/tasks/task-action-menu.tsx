@@ -69,7 +69,7 @@ export function TaskActionMenu({ task, userRole, onDeleted }: Props) {
             <button
               onClick={handleDelete}
               disabled={deleteMutation.isPending}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-sm text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+              className="flex w-full items-center gap-2 px-3 py-1.5 text-sm text-dp-error hover:bg-dp-tint-rose disabled:opacity-50"
             >
               <Trash2 className="h-3.5 w-3.5" /> Delete
             </button>

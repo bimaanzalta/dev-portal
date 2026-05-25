@@ -1,4 +1,3 @@
-// TODO: Replace this placeholder style with final design from DESIGN.md
 interface PageHeaderProps {
   title: string;
   description?: string;

@@ -50,7 +50,7 @@ export function TaskForm({ defaultValues, onSubmit, isLoading, error, submitLabe
       <div>
         <label className="mb-1 block text-sm font-medium text-[var(--dp-ink)]">Title *</label>
         <input {...register("title")} placeholder="Task title" className={inputClass} />
-        {errors.title && <p className="mt-1 text-xs text-red-400">{errors.title.message}</p>}
+        {errors.title && <p className="mt-1 text-xs text-dp-error">{errors.title.message}</p>}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -86,7 +86,7 @@ export function TaskForm({ defaultValues, onSubmit, isLoading, error, submitLabe
               <option key={p} value={p}>{PRIORITY_LABELS[p]}</option>
             ))}
           </select>
-          {errors.priority && <p className="mt-1 text-xs text-red-400">{errors.priority.message}</p>}
+          {errors.priority && <p className="mt-1 text-xs text-dp-error">{errors.priority.message}</p>}
         </div>
 
         {/* Status */}
@@ -138,14 +138,14 @@ export function TaskForm({ defaultValues, onSubmit, isLoading, error, submitLabe
           <label className="mb-1 block text-sm font-medium text-[var(--dp-ink)]">Discord Thread URL</label>
           <input {...register("discord_thread_url")} placeholder="https://discord.com/..." className={inputClass} />
           {errors.discord_thread_url && (
-            <p className="mt-1 text-xs text-red-400">{errors.discord_thread_url.message}</p>
+            <p className="mt-1 text-xs text-dp-error">{errors.discord_thread_url.message}</p>
           )}
         </div>
       </div>
 
       {children}
 
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-dp-error">{error}</p>}
 
       <button
         type="submit"

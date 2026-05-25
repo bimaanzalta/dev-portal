@@ -99,7 +99,7 @@ export default function PendingUsersPage() {
                 </button>
                 <button
                   onClick={() => rejectMutation.mutate(u.id)}
-                  className="rounded-md bg-red-600/20 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-600/30"
+                  className="rounded-md bg-dp-tint-rose px-3 py-1.5 text-xs font-medium text-dp-error hover:opacity-80"
                 >
                   Reject
                 </button>

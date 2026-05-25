@@ -117,7 +117,7 @@ export function TicketAssignDialog({ ticket, open, onClose }: Props) {
           })}
         </ul>
 
-        {error && <p className="mb-3 text-sm text-red-400">{error}</p>}
+        {error && <p className="mb-3 text-sm text-dp-error">{error}</p>}
 
         <div className="flex justify-end gap-2">
           <button

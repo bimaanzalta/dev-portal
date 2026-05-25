@@ -32,7 +32,7 @@ export function TaskDetailCard({ task, canManage, onStatusChange }: Props) {
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 className="text-base font-semibold text-[var(--dp-ink)] leading-snug">{task.title}</h2>
           {task.is_overdue && (
-            <span className="shrink-0 rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-400">
+            <span className="shrink-0 rounded-full bg-dp-tint-rose px-2 py-0.5 text-xs font-medium text-dp-error">
               Overdue
             </span>
           )}
@@ -59,7 +59,7 @@ export function TaskDetailCard({ task, canManage, onStatusChange }: Props) {
           <Row label="Start Date" value={task.start_date} />
           <Row label="End Date" value={
             task.end_date ? (
-              <span className={task.is_overdue ? "text-red-400 font-medium" : ""}>{task.end_date}</span>
+              <span className={task.is_overdue ? "text-dp-error font-medium" : ""}>{task.end_date}</span>
             ) : null
           } />
           <Row label="Completed" value={task.completed_date} />

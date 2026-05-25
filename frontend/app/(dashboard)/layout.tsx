@@ -8,8 +8,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--dp-canvas)]">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--dp-primary)] border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-dp-canvas">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-dp-primary border-t-transparent" />
       </div>
     );
   }

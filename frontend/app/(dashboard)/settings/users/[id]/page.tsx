@@ -164,7 +164,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs ${
                     user.status === "active"
-                      ? "bg-green-500/10 text-green-400"
+                      ? "bg-dp-tint-mint text-dp-brand-green"
                       : "bg-[var(--dp-surface-2)] text-[var(--dp-ink-subtle)]"
                   }`}
                 >
@@ -181,7 +181,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
                 <button
                   onClick={() => changeStatus.mutate("suspend")}
                   disabled={changeStatus.isPending}
-                  className="rounded-md border border-[var(--dp-hairline)] px-3 py-1.5 text-sm text-amber-400 hover:bg-[var(--dp-surface-2)] disabled:opacity-50"
+                  className="rounded-md border border-dp-hairline px-3 py-1.5 text-sm text-dp-warning hover:bg-dp-surface-1 disabled:opacity-50"
                 >
                   Suspend
                 </button>

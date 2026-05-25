@@ -61,7 +61,7 @@ export function PublicTicketForm({ project }: Props) {
 
   const inputCls =
     "w-full rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-3 py-2 text-sm text-[var(--dp-ink)] placeholder:text-[var(--dp-ink-tertiary)] focus:border-[var(--dp-primary)] focus:outline-none";
-  const errorCls = "mt-1 text-xs text-red-400";
+  const errorCls = "mt-1 text-xs text-dp-error";
 
   return (
     <div>
@@ -73,7 +73,7 @@ export function PublicTicketForm({ project }: Props) {
       )}
 
       {error && (
-        <div className="mb-4 rounded-md border border-red-800 bg-red-900/20 px-4 py-3 text-sm text-red-300">
+        <div className="mb-4 rounded-md border border-red-800 bg-red-900/20 px-4 py-3 text-sm text-dp-error/80">
           {error}
         </div>
       )}
@@ -154,7 +154,7 @@ export function PublicTicketForm({ project }: Props) {
                   <button
                     type="button"
                     onClick={() => setFiles((prev) => prev.filter((_, idx) => idx !== i))}
-                    className="ml-2 text-red-400 hover:text-red-300"
+                    className="ml-2 text-dp-error hover:text-dp-error/80"
                   >
                     ×
                   </button>

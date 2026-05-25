@@ -129,7 +129,7 @@ export default function ClientTicketDetailPage({
                 placeholder="Add a comment…"
                 className="w-full rounded-md border border-[var(--dp-hairline)] bg-[var(--dp-surface-2)] px-3 py-2 text-sm text-[var(--dp-ink)] placeholder-[var(--dp-ink-subtle)] focus:outline-none focus:ring-2 focus:ring-[var(--dp-primary)]"
               />
-              {commentError && <p className="text-xs text-red-400">{commentError}</p>}
+              {commentError && <p className="text-xs text-dp-error">{commentError}</p>}
               <button
                 onClick={() => {
                   setCommentError("");

@@ -39,11 +39,11 @@ export default function DevelopersPage() {
               </div>
               <div className="rounded bg-[var(--dp-surface-2)] p-2">
                 <p className="text-[var(--dp-ink-tertiary)]">Blocked</p>
-                <p className="mt-0.5 text-lg font-semibold text-red-400">{dev.blocked_count}</p>
+                <p className="mt-0.5 text-lg font-semibold text-dp-error">{dev.blocked_count}</p>
               </div>
               <div className="rounded bg-[var(--dp-surface-2)] p-2">
                 <p className="text-[var(--dp-ink-tertiary)]">Done (week)</p>
-                <p className="mt-0.5 text-lg font-semibold text-green-400">{dev.completed_this_week}</p>
+                <p className="mt-0.5 text-lg font-semibold text-dp-success">{dev.completed_this_week}</p>
               </div>
             </div>
           </div>

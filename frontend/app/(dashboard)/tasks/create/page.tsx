@@ -125,7 +125,7 @@ export default function CreateTaskPage() {
                       <button
                         type="button"
                         onClick={() => removeFile(f.name)}
-                        className="shrink-0 text-xs text-[var(--dp-ink-subtle)] hover:text-red-400"
+                        className="shrink-0 text-xs text-[var(--dp-ink-subtle)] hover:text-dp-error"
                       >
                         Remove
                       </button>

@@ -47,7 +47,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ ticketN
   });
 
   if (!ticket) {
-    return <div className="flex justify-center py-12"><div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--dp-primary)] border-t-transparent" /></div>;
+    return <div className="flex justify-center py-12"><div className="h-5 w-5 animate-spin rounded-full border-2 border-dp-primary border-t-transparent" /></div>;
   }
 
   const showAssignButton = canAssignTickets(user?.role_slug);
@@ -86,7 +86,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ ticketN
                   <div className="mb-1 flex items-center gap-2 text-xs">
                     <span className="font-medium text-[var(--dp-ink)]">{c.user_name}</span>
                     <span className="text-[var(--dp-ink-tertiary)]">{formatDateTime(c.created_at)}</span>
-                    {c.visibility === "internal" && <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-400">Internal</span>}
+                    {c.visibility === "internal" && <span className="rounded-sm bg-dp-tint-yellow px-1.5 py-0.5 text-[10px] font-semibold text-dp-brand-orange">Internal</span>}
                   </div>
                   <p className="text-sm text-[var(--dp-ink-muted)]">{c.comment}</p>
                 </div>
@@ -124,7 +124,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ ticketN
                 <dt className="text-[var(--dp-ink-subtle)]">Source</dt>
                 <dd className="mt-0.5">
                   {ticket.source === "public" ? (
-                    <span className="inline-flex items-center rounded-full bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-400">
+                    <span className="inline-flex items-center rounded-full bg-dp-tint-sky px-2.5 py-0.5 text-xs font-semibold text-dp-link-blue">
                       Public
                     </span>
                   ) : (
@@ -140,7 +140,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ ticketN
 
           {/* Guest Reporter — internal roles only, public tickets only */}
           {isInternalUser(user?.role_slug) && ticket.source === "public" && ticket.guest_reporter && (
-            <div className="rounded-lg border border-blue-800/40 bg-blue-900/10 p-5">
+            <div className="rounded-lg border border-dp-tint-sky bg-dp-tint-sky/40 p-5">
               <h3 className="mb-3 text-sm font-medium text-[var(--dp-ink)]">Guest Reporter</h3>
               <dl className="space-y-2 text-sm">
                 {ticket.guest_reporter.name && (

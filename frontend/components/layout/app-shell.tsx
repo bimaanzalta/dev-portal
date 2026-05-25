@@ -7,12 +7,10 @@ import { cn } from "@/lib/utils";
 
 const COLLAPSED_KEY = "dp-sidebar-collapsed";
 
-// TODO: Replace this placeholder layout with final design from DESIGN.md
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
-  // Persist collapsed state across page loads
   useEffect(() => {
     const saved = localStorage.getItem(COLLAPSED_KEY);
     if (saved === "1") setCollapsed(true);
@@ -26,7 +24,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
   };
 
-  // Close mobile drawer on Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSidebarOpen(false);
@@ -36,22 +33,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-dp-canvas">
       {/* Desktop persistent sidebar */}
       <div className="hidden lg:block">
         <Sidebar collapsed={collapsed} onToggleCollapse={handleToggleCollapse} />
       </div>
 
-      {/* Mobile/tablet overlay */}
+      {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+          className="fixed inset-0 z-40 bg-dp-sidebar-bg/60 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Mobile/tablet sidebar drawer — never collapsed */}
+      {/* Mobile sidebar drawer */}
       <div
         className={cn(
           "fixed inset-y-0 left-0 z-50 w-60 transition-transform duration-200 ease-in-out lg:hidden",
@@ -62,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Sidebar onNavClick={() => setSidebarOpen(false)} />
       </div>
 
-      {/* Main content — shifts with sidebar width */}
+      {/* Main content */}
       <div
         className={cn(
           "transition-[margin-left] duration-200 ease-in-out",

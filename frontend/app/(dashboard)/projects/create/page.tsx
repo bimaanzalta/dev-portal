@@ -53,7 +53,7 @@ export default function CreateProjectPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title="Create Project" />
-      {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
+      {error && <p className="mb-4 text-sm text-dp-error">{error}</p>}
       <form
         onSubmit={handleSubmit}
         className="space-y-4 rounded-lg border border-[var(--dp-hairline)] bg-[var(--dp-surface-1)] p-4 sm:p-6"

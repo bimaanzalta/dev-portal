@@ -58,7 +58,7 @@ export default function UsersSettingsPage() {
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${
                   u.status === "active"
-                    ? "bg-green-500/10 text-green-400"
+                    ? "bg-dp-tint-mint text-dp-brand-green"
                     : "bg-[var(--dp-surface-2)] text-[var(--dp-ink-subtle)]"
                 }`}
               >
@@ -98,7 +98,7 @@ export default function UsersSettingsPage() {
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs ${
                         u.status === "active"
-                          ? "bg-green-500/10 text-green-400"
+                          ? "bg-dp-tint-mint text-dp-brand-green"
                           : "bg-[var(--dp-surface-2)] text-[var(--dp-ink-subtle)]"
                       }`}
                     >
